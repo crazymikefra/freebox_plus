@@ -13,8 +13,11 @@ from typing import Any
 
 from .api import FreeboxClient, FreeboxError
 from .confort import CONFORT_FETCHERS
+from .domotique import DOMOTIQUE_FETCHERS
+from .extra import EXTRA_FETCHERS
 from .medias import MEDIA_FETCHERS
 from .monitoring import MONITORING_FETCHERS
+from .officiel import OFFICIEL_FETCHERS
 from .reseau import RESEAU_FETCHERS, is_paused, set_pause
 
 _LOGGER = logging.getLogger(__name__)
@@ -73,6 +76,7 @@ SERVICES: dict[str, tuple[str, str, str]] = {
     "samba_print": ("Partage d'imprimante Windows", "netshare/samba/", "print_share_enabled"),
     "afp": ("Partage de fichiers Mac", "netshare/afp/", "enabled"),
     "airmedia": ("AirMedia", "airmedia/config/", "enabled"),
+    "wifi_global": ("Wi-Fi général", "wifi/config/", "enabled"),
     "wifi_planning": ("Planification du Wi-Fi", "wifi/planning/", "use_planning"),
     "wps": ("WPS", "wifi/wps/config/", "enabled"),
     "standby_planning": ("Planification de la veille", "standby/config/", "use_planning"),
@@ -125,6 +129,9 @@ FETCHERS.update(MONITORING_FETCHERS)
 FETCHERS.update(RESEAU_FETCHERS)
 FETCHERS.update(CONFORT_FETCHERS)
 FETCHERS.update(MEDIA_FETCHERS)
+FETCHERS.update(DOMOTIQUE_FETCHERS)
+FETCHERS.update(OFFICIEL_FETCHERS)
+FETCHERS.update(EXTRA_FETCHERS)
 
 
 async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:

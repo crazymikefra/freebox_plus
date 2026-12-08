@@ -16,6 +16,9 @@ Besoin de départ : activer et désactiver des redirections de ports depuis HA.
 - `confort.py`, `number.py` : luminosité et accès Wi-Fi invité.
 - `groupes.py` : répartition en sous-appareils ; y inscrire tout nouveau module.
 - `medias.py`, `select.py`, `media_player.py` : téléchargements, TV et Player.
+- `domotique.py`, `cover.py` : volets RTS ; ne jamais conserver `props` (codes radio).
+- `officiel.py`, `device_tracker.py` : reprise de fonctions de l'intégration officielle.
+- `extra.py`, `actions.py` : mise à jour, DynDNS, coupure Wi-Fi et accès invité.
 - `__init__.py` : coordinateur (30 s) et action `freebox_plus.call_api`.
 - `switch.py`, `sensor.py`, `config_flow.py` : couche Home Assistant.
 
@@ -35,7 +38,8 @@ pause Internet par profil (dans les deux sens, liste des appareils intacte).
 
 À tester :
 - interrupteurs DMZ, Wi-Fi, serveur VPN et VM ;
-- commandes des services, Wake-on-LAN, luminosité, mode des téléchargements.
+- commandes des services, Wake-on-LAN, luminosité, mode des téléchargements ;
+- volets RTS (commande `void` envoyée avec `{"value": null}`, non vérifié).
 
 Player : celui de l'installation (POP) n'expose pas l'API de commande
 (`api_available: false`, sans `id`) ; `media_player.py` n'est pas testé en réel.

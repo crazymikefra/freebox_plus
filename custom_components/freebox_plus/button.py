@@ -9,6 +9,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FreeboxError
 from .groupes import device_info
+from .officiel import ACTIONS, run_action
 from .reseau import wake
 
 
@@ -18,6 +19,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    async_add_entities(ActionButton(coordinator, entry, key) for key in ACTIONS)
     known: set = set()
 
     @callback
@@ -61,5 +63,25 @@ class WakeButton(CoordinatorEntity, ButtonEntity):
     async def async_press(self) -> None:
         try:
             await wake(self.coordinator.client, self._item["mac"])
+        except FreeboxError as err:
+            raise HomeAssistantError(f"{err} ({err.code})") from err
+
+class ActionButton(CoordinatorEntity, ButtonEntity):
+    _attr_has_entity_name = True
+    # Actions sensibles : à activer une par une
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator, entry, key):
+        super().__init__(coordinator)
+        self._key = key
+        name, _path, icon, module = ACTIONS[key]
+        self._attr_unique_id = f"{entry.unique_id}_action_{key}"
+        self._attr_name = name
+        self._attr_icon = icon
+        self._attr_device_info = device_info(entry, module)
+
+    async def async_press(self) -> None:
+        try:
+            await run_action(self.coordinator.client, self._key)
         except FreeboxError as err:
             raise HomeAssistantError(f"{err} ({err.code})") from err

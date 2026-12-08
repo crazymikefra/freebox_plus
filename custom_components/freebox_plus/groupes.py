@@ -13,6 +13,7 @@ GROUPS = {
     "wol": "Freebox Wake-on-LAN",
     "box": "Freebox Boîtier",
     "player": "Freebox Player",
+    "domotique": "Freebox Domotique",
 }
 
 # 2) MODULE_GROUPS mapping
@@ -37,6 +38,13 @@ MODULE_GROUPS = {
     "throttle": "services",
     "pvr": "services",
     "player": "player",
+    "shutter": "domotique",
+    "temp": "box",
+    "fan": "box",
+    "calls": "services",
+    "update": "box",
+    "ddns": "services",
+    "wifipause": "wifi",
 }
 
 # 3) SERVICE_GROUPS mapping for module "service"
@@ -48,6 +56,7 @@ SERVICE_GROUPS = {
     "led_strip": "box",
     "hide_wifi_key": "box",
     "hide_status_led": "box",
+    "wifi_global": "wifi",
 }
 
 # 4) group_of function

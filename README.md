@@ -24,7 +24,7 @@ puis redémarrer Home Assistant.
 
 ## Entités
 Elles sont réparties en sous-appareils de « Freebox Plus » : Pare-feu, Wi-Fi,
-VPN, Services, Réseau local, Wake-on-LAN, Boîtier et Player. Les noms suivent ceux
+VPN, Services, Réseau local, Wake-on-LAN, Boîtier, Player et Domotique. Les noms suivent ceux
 donnés sur la box.
 
 Les interrupteurs sont désactivés par défaut : activer ceux voulus depuis
@@ -50,6 +50,13 @@ la page de l'appareil.
 | Téléchargements (mode) | planification, normal, réduit ou pause |
 | Enregistrements TV | capteur des programmations (lecture seule) |
 | Freebox Player | lecteur multimédia : lecture, pistes, volume |
+| Volets Somfy RTS | monter, stop, descendre (état indicatif) |
+| Système | températures, ventilateur, débits instantanés |
+| Appels | appels manqués, bouton « marquer comme lus » |
+| Présence | un traqueur par appareil du réseau |
+| Box | Wi-Fi général et redémarrage (désactivés par défaut) |
+| Mise à jour et DynDNS | état (lecture seule) |
+| Actions | `disable_wifi` (coupure temporaire), `create_guest_access` (invité) |
 | DHCP | capteur listant les baux statiques |
 | Connexion | capteur d'état (IP, plage de ports en attribut) |
 | Fibre | puissance optique reçue et émise (dBm) |

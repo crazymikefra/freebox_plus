@@ -33,6 +33,7 @@ async def _lan_hosts(client) -> dict:
         result[host["id"]] = {
             "mac": ident["id"],
             "name": host.get("primary_name") or ident["id"],
+            "active": host.get("active"),
         }
     return result
 

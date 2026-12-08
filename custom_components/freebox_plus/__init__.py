@@ -30,6 +30,7 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
+from .actions import async_register_actions
 from .api import FreeboxClient, FreeboxError
 from .const import CONF_APP_TOKEN, DOMAIN
 from .modules import fetch_all
@@ -37,6 +38,8 @@ from .modules import fetch_all
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.BUTTON,
+    Platform.COVER,
+    Platform.DEVICE_TRACKER,
     Platform.MEDIA_PLAYER,
     Platform.NUMBER,
     Platform.SELECT,
@@ -114,6 +117,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         schema=CALL_API_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
+    async_register_actions(hass)
     return True
 
 

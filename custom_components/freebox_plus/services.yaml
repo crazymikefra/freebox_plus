@@ -15,3 +15,48 @@ call_api:
       example: '{"enabled": false}'
       selector:
         object:
+
+disable_wifi:
+  name: Couper temporairement le Wi‑Fi
+  description: Coupe le Wi‑Fi pendant la durée choisie (0 pour arrêter la coupure).
+  fields:
+    minutes:
+      name: Durée en minutes
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1440
+    keep:
+      name: Bande à conserver
+      selector:
+        select:
+          options: ["2d4g", "5g", "6g"]
+create_guest_access:
+  name: Créer un accès Wi‑Fi invité
+  description: Crée un mot de passe temporaire et le renvoie dans la réponse.
+  fields:
+    description:
+      name: Description
+      required: true
+      selector:
+        text:
+    hours:
+      name: Durée en heures
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 168
+    max_users:
+      name: Nombre d'appareils
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 127
+    full_access:
+      name: Accès au réseau local
+      default: false
+      selector:
+        boolean:
