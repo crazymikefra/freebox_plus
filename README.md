@@ -3,11 +3,22 @@
 Freebox API integration for home assistant
 
 ## Installation
-1. Copier `custom_components/freebox_plus` dans `/config/custom_components/`.
-2. Redémarrer Home Assistant.
-3. Paramètres > Appareils et services > Ajouter une intégration > Freebox Plus.
-4. Valider la demande sur l'écran du Freebox Server.
-5. Dans Freebox OS : Paramètres > Gestion des accès > Applications,
+
+### Avec HACS (dépôt public uniquement)
+HACS ne gère pas les dépôts privés.
+
+1. HACS > menu ⋮ > Dépôts personnalisés.
+2. Ajouter `https://github.com/crazymikefra/freebox_plus`, type **Intégration**.
+3. Télécharger **Freebox Plus**, puis redémarrer Home Assistant.
+
+### Manuelle
+Copier `custom_components/freebox_plus` dans `/config/custom_components/`,
+puis redémarrer Home Assistant.
+
+## Configuration
+1. Paramètres > Appareils et services > Ajouter une intégration > Freebox Plus.
+2. Valider la demande sur l'écran du Freebox Server.
+3. Dans Freebox OS : Paramètres > Gestion des accès > Applications,
    donner à « Home Assistant Freebox Plus » le droit
    « Modification des réglages de la Freebox ».
 

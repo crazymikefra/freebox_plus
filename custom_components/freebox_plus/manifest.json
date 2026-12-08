@@ -1,11 +1,14 @@
 {
   "domain": "freebox_plus",
   "name": "Freebox Plus",
-  "codeowners": [],
+  "codeowners": [
+    "@crazymikefra"
+  ],
   "config_flow": true,
-  "documentation": "https://dev.freebox.fr/sdk/os",
+  "documentation": "https://github.com/crazymikefra/freebox_plus",
   "integration_type": "hub",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/crazymikefra/freebox_plus/issues",
   "requirements": [],
   "version": "0.1.0"
 }

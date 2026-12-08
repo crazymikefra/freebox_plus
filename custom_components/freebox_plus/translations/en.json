@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Freebox Plus",
+        "data": {
+          "host": "Freebox address"
+        }
+      },
+      "link": {
+        "title": "Authorization",
+        "description": "Approve the request on the Freebox Server screen, then click Submit."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the Freebox",
+      "pending": "Authorization not yet approved on the box"
+    },
+    "abort": {
+      "refused": "Authorization denied or timed out",
+      "already_configured": "This Freebox is already configured"
+    }
+  },
+  "services": {
+    "call_api": {
+      "name": "Call Freebox API",
+      "description": "Direct call to the Freebox OS API (administrators).",
+      "fields": {
+        "method": {
+          "name": "Method",
+          "description": "HTTP method"
+        },
+        "path": {
+          "name": "Path",
+          "description": "Path after /api/vX/"
+        },
+        "body": {
+          "name": "Body",
+          "description": "JSON body"
+        }
+      }
+    }
+  }
+}
