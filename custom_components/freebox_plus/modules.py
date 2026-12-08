@@ -145,6 +145,14 @@ async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
             if key not in failed:
                 failed.add(key)
                 _LOGGER.warning("Module %s indisponible : %s (%s)", key, err, err.code)
+        except Exception as err:  # réponse de forme inattendue
+            # Seul ce module est écarté. On ne journalise pas la réponse (secrets).
+            if key not in failed:
+                failed.add(key)
+                detail = f"champ {err} absent" if isinstance(err, KeyError) else ""
+                _LOGGER.warning(
+                    "Module %s illisible : %s %s", key, type(err).__name__, detail
+                )
         else:
             failed.discard(key)
     if not data and last_error:
