@@ -1,4 +1,4 @@
-"""Freebox Plus : redirections de ports et accès générique à l'API."""
+"""Freebox Plus : réglages de la box et accès générique à l'API."""
 
 from __future__ import annotations
 
@@ -26,9 +26,10 @@ from homeassistant.helpers.update_coordinator import (
 
 from .api import FreeboxClient, FreeboxError
 from .const import CONF_APP_TOKEN, DOMAIN
+from .modules import fetch_all
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SWITCH]
+PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CALL_API_SCHEMA = vol.Schema(
@@ -40,7 +41,7 @@ CALL_API_SCHEMA = vol.Schema(
 )
 
 
-class FreeboxCoordinator(DataUpdateCoordinator[dict[int, dict]]):
+class FreeboxCoordinator(DataUpdateCoordinator[dict[str, dict]]):
     def __init__(
         self, hass: HomeAssistant, entry: ConfigEntry, client: FreeboxClient
     ) -> None:
@@ -52,13 +53,13 @@ class FreeboxCoordinator(DataUpdateCoordinator[dict[int, dict]]):
             update_interval=timedelta(seconds=30),
         )
         self.client = client
+        self._failed: set[str] = set()
 
-    async def _async_update_data(self) -> dict[int, dict]:
+    async def _async_update_data(self) -> dict[str, dict]:
         try:
-            rules = await self.client.port_forwardings()
+            return await fetch_all(self.client, self._failed)
         except FreeboxError as err:
             raise UpdateFailed(str(err)) from err
-        return {rule["id"]: rule for rule in rules}
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

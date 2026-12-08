@@ -1,4 +1,4 @@
-# Freebox Plus (0.1.0)
+# Freebox Plus (0.2.0)
 
 Freebox API integration for home assistant
 
@@ -22,9 +22,23 @@ puis redémarrer Home Assistant.
    donner à « Home Assistant Freebox Plus » le droit
    « Modification des réglages de la Freebox ».
 
-## Interrupteurs
-Un interrupteur est créé par redirection de port, désactivé par défaut.
-Activer ceux voulus depuis la page de l'appareil.
+## Entités
+Les interrupteurs sont désactivés par défaut : activer ceux voulus depuis
+la page de l'appareil.
+
+| Module | Entité |
+|---|---|
+| Redirections de ports | un interrupteur par règle |
+| DMZ | un interrupteur |
+| Wi-Fi | un interrupteur par réseau et par radio |
+| Serveur VPN | un interrupteur par serveur |
+| Machines virtuelles | démarrage / arrêt propre |
+| DHCP | capteur listant les baux statiques |
+
+Les machines virtuelles demandent en plus le droit de contrôle des VM.
+
+**Attention :** si Home Assistant tourne dans une VM de la Freebox, ne pas
+activer l'interrupteur de cette VM : l'éteindre couperait Home Assistant.
 
 ## Action générique
 ```yaml

@@ -120,10 +120,3 @@ class FreeboxClient:
                 await self._open_session()
                 data = await self._send(method, path, body, self._session_token)
         return self._result(data)
-
-    async def port_forwardings(self) -> list[dict]:
-        # "result" est absent quand aucune règle n'existe
-        return await self.call("GET", "fw/redir/") or []
-
-    async def set_port_forwarding(self, redir_id: int, enabled: bool) -> None:
-        await self.call("PUT", f"fw/redir/{redir_id}", {"enabled": enabled})

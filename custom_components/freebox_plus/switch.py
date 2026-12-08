@@ -1,4 +1,4 @@
-"""Un interrupteur par redirection de port."""
+"""Interrupteurs : un par élément commandable de chaque module."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FreeboxError
 from .const import DOMAIN
+from .modules import SWITCHES
 
 
 async def async_setup_entry(
@@ -20,37 +21,39 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    known: set[int] = set()
+    known: set[tuple] = set()
 
     @callback
-    def add_new_rules() -> None:
-        new = set(coordinator.data) - known
+    def add_new_items() -> None:
+        new = {
+            (module, item_id)
+            for module in SWITCHES
+            for item_id in coordinator.data.get(module, {})
+        } - known
         known.update(new)
         if new:
             async_add_entities(
-                PortForwardingSwitch(coordinator, entry, rule_id)
-                for rule_id in new
+                FreeboxSwitch(coordinator, entry, module, item_id)
+                for module, item_id in new
             )
 
-    add_new_rules()
-    entry.async_on_unload(coordinator.async_add_listener(add_new_rules))
+    add_new_items()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_items))
 
 
-class PortForwardingSwitch(CoordinatorEntity, SwitchEntity):
+class FreeboxSwitch(CoordinatorEntity, SwitchEntity):
     _attr_has_entity_name = True
-    _attr_icon = "mdi:router-network"
-    # Fonction sensible : à activer règle par règle
+    # Fonctions sensibles : à activer une par une
     _attr_entity_registry_enabled_default = False
 
-    def __init__(self, coordinator, entry: ConfigEntry, rule_id: int) -> None:
+    def __init__(self, coordinator, entry: ConfigEntry, module: str, item_id) -> None:
         super().__init__(coordinator)
-        self._rule_id = rule_id
-        rule = coordinator.data[rule_id]
-        self._attr_unique_id = f"{entry.unique_id}_redir_{rule_id}"
-        self._attr_name = "Redirection " + (
-            rule.get("comment")
-            or f"{rule.get('ip_proto')} {rule.get('wan_port_start')}"
-        )
+        self._module = module
+        self._item_id = item_id
+        self._spec = SWITCHES[module]
+        self._attr_unique_id = f"{entry.unique_id}_{module}_{item_id}"
+        self._attr_name = self._spec.name(coordinator.data[module][item_id])
+        self._attr_icon = self._spec.icon
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id)},
             name="Freebox Plus",
@@ -58,35 +61,26 @@ class PortForwardingSwitch(CoordinatorEntity, SwitchEntity):
         )
 
     @property
-    def _rule(self) -> dict | None:
-        return self.coordinator.data.get(self._rule_id)
+    def _item(self) -> dict | None:
+        return self.coordinator.data.get(self._module, {}).get(self._item_id)
 
     @property
     def available(self) -> bool:
-        return super().available and self._rule is not None
+        return super().available and self._item is not None
 
     @property
     def is_on(self) -> bool | None:
-        return self._rule.get("enabled") if self._rule else None
+        return self._spec.is_on(self._item) if self._item else None
 
     @property
     def extra_state_attributes(self) -> dict:
-        keys = (
-            "id",
-            "ip_proto",
-            "wan_port_start",
-            "wan_port_end",
-            "lan_ip",
-            "lan_port",
-            "src_ip",
-        )
-        return {k: self._rule.get(k) for k in keys} if self._rule else {}
+        if not self._item:
+            return {}
+        return {k: self._item.get(k) for k in self._spec.attributes}
 
-    async def _set(self, enabled: bool) -> None:
+    async def _set(self, on: bool) -> None:
         try:
-            await self.coordinator.client.set_port_forwarding(
-                self._rule_id, enabled
-            )
+            await self._spec.set(self.coordinator.client, self._item_id, on)
         except FreeboxError as err:
             raise HomeAssistantError(f"{err} ({err.code})") from err
         await self.coordinator.async_request_refresh()

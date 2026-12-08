@@ -18,6 +18,7 @@ pkg = types.ModuleType("fp")
 pkg.__path__ = [str(Path(__file__).parents[1] / "custom_components" / "freebox_plus")]
 sys.modules["fp"] = pkg
 api = importlib.import_module("fp.api")
+modules = importlib.import_module("fp.modules")
 
 
 class Response:
@@ -66,18 +67,34 @@ class Box:
 async def main():
     box = Box()
     client = api.FreeboxClient(box, "box", "tok")
-    assert (await client.port_forwardings())[0]["enabled"] is True
-    await client.set_port_forwarding(1, False)
+    failed = set()
+
+    # La fausse box ne connaît que les redirections : les autres modules
+    # échouent sans bloquer l'ensemble.
+    data = await modules.fetch_all(client, failed)
+    assert list(data) == ["redir"] and "vm" in failed
+
+    await modules.SWITCHES["redir"].set(client, 1, False)
     assert box.rule["enabled"] is False
     box.token = "expired"
-    await client.port_forwardings()
+    await modules.fetch_all(client, failed)
     assert box.logins == 2
-    try:
-        await client.call("GET", "nope")
-    except api.FreeboxError as err:
-        assert err.code == "noent"
-    else:
-        raise AssertionError("erreur attendue")
+
+    # Chemins et corps envoyés par chaque commande
+    sent = []
+
+    class Recorder:
+        async def call(self, *args):
+            sent.append(args)
+
+    for key in ("dmz", "wifi", "vpn", "vm"):
+        await modules.SWITCHES[key].set(Recorder(), 3, False)
+    assert sent == [
+        ("PUT", "fw/dmz/", {"enabled": False}),
+        ("PUT", "wifi/bss/3", {"config": {"enabled": False}}),
+        ("PUT", "vpn/3/config/", {"enabled": False}),
+        ("POST", "vm/3/powerbutton"),
+    ]
     print("OK")
 
 
