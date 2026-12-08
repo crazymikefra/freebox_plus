@@ -2,7 +2,8 @@
 
 Intégration personnalisée Home Assistant (domaine `freebox_plus`) pour l'API
 Freebox OS, complémentaire de l'intégration officielle `freebox`.
-Box cible : Freebox Delta. Dépôt privé, publication HACS envisagée plus tard.
+Box cible : Freebox Delta. Dépôt public sur GitHub, installé via HACS
+(dépôt personnalisé).
 Besoin de départ : activer et désactiver des redirections de ports depuis HA.
 
 Échanger et commenter en français.
@@ -21,14 +22,15 @@ l'inscrire dans `FETCHERS`, puis dans `SWITCHES` s'il se commande.
 La couche Home Assistant n'a pas de test automatisé.
 
 ## État au 08/12/2026 (version 0.4.0)
-Validé sur la Delta (capture avec les capteurs de la 0.3.0) :
+Validé sur la Delta :
 appairage, liste des redirections, baux DHCP, état de connexion,
-puissance optique.
+puissance optique, bascule d'une redirection (vérifiée dans Freebox OS),
+liaison en HTTPS (`liaison_box: https`).
 
 À tester :
-- bascule d'une redirection (priorité), à vérifier dans Freebox OS ;
-- HTTPS : attribut `liaison_box` du capteur de connexion ;
 - interrupteurs DMZ, Wi-Fi, serveur VPN et VM.
+
+Release GitHub : à créer quand la version sera stable.
 
 ## Documentation API
 - En ligne, ancienne (v2/v4) : https://dev.freebox.fr/sdk/os/
