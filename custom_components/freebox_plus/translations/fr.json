@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Freebox Plus",
+        "data": { "host": "Adresse de la Freebox" }
+      },
+      "link": {
+        "title": "Autorisation",
+        "description": "Validez la demande sur l'écran du Freebox Server, puis cliquez sur Valider."
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre la Freebox",
+      "pending": "Autorisation pas encore validée sur la box"
+    },
+    "abort": {
+      "refused": "Autorisation refusée ou expirée",
+      "already_configured": "Cette Freebox est déjà configurée"
+    }
+  },
+  "services": {
+    "call_api": {
+      "name": "Appeler l'API Freebox",
+      "description": "Appel direct à l'API Freebox OS (administrateurs).",
+      "fields": {
+        "method": { "name": "Méthode", "description": "Méthode HTTP" },
+        "path": { "name": "Chemin", "description": "Chemin après /api/vX/" },
+        "body": { "name": "Corps", "description": "Corps JSON" }
+      }
+    }
+  }
+}

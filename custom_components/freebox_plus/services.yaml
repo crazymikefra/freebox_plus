@@ -1,0 +1,17 @@
+call_api:
+  fields:
+    method:
+      required: true
+      default: GET
+      selector:
+        select:
+          options: [GET, POST, PUT, DELETE]
+    path:
+      required: true
+      example: "fw/redir/"
+      selector:
+        text:
+    body:
+      example: '{"enabled": false}'
+      selector:
+        object:

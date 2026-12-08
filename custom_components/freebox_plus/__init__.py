@@ -1,0 +1,116 @@
+"""Freebox Plus : redirections de ports et accès générique à l'API."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+import logging
+
+import voluptuous as vol
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, Platform
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+)
+
+from .api import FreeboxClient, FreeboxError
+from .const import CONF_APP_TOKEN, DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+PLATFORMS = [Platform.SWITCH]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+CALL_API_SCHEMA = vol.Schema(
+    {
+        vol.Required("method"): vol.In(["GET", "POST", "PUT", "DELETE"]),
+        vol.Required("path"): cv.string,
+        vol.Optional("body"): vol.Any(dict, list),
+    }
+)
+
+
+class FreeboxCoordinator(DataUpdateCoordinator[dict[int, dict]]):
+    def __init__(
+        self, hass: HomeAssistant, entry: ConfigEntry, client: FreeboxClient
+    ) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=timedelta(seconds=30),
+        )
+        self.client = client
+
+    async def _async_update_data(self) -> dict[int, dict]:
+        try:
+            rules = await self.client.port_forwardings()
+        except FreeboxError as err:
+            raise UpdateFailed(str(err)) from err
+        return {rule["id"]: rule for rule in rules}
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    async def call_api(call: ServiceCall) -> ServiceResponse:
+        # Réservé aux administrateurs (les automatisations n'ont pas d'user_id)
+        if call.context.user_id:
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if user is None or not user.is_admin:
+                raise Unauthorized(context=call.context)
+
+        entries = hass.config_entries.async_loaded_entries(DOMAIN)
+        if not entries:
+            raise HomeAssistantError("Freebox Plus n'est pas configurée")
+
+        path = call.data["path"].lstrip("/")
+        if ".." in path or "://" in path or path.startswith("login"):
+            raise HomeAssistantError("Chemin non autorisé")
+
+        coordinator: FreeboxCoordinator = entries[0].runtime_data
+        try:
+            result = await coordinator.client.call(
+                call.data["method"], path, call.data.get("body")
+            )
+        except FreeboxError as err:
+            raise HomeAssistantError(f"{err} ({err.code})") from err
+
+        if call.data["method"] != "GET":
+            await coordinator.async_request_refresh()
+        return {"result": result}
+
+    hass.services.async_register(
+        DOMAIN,
+        "call_api",
+        call_api,
+        schema=CALL_API_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    client = FreeboxClient(
+        async_get_clientsession(hass),
+        entry.data[CONF_HOST],
+        entry.data[CONF_APP_TOKEN],
+    )
+    coordinator = FreeboxCoordinator(hass, entry, client)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
