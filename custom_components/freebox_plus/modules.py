@@ -50,6 +50,24 @@ async def _leases(client: FreeboxClient) -> dict:
     return {lease["id"]: lease for lease in leases}
 
 
+async def _connection(client: FreeboxClient) -> dict:
+    status = await client.call("GET", "connection/")
+    return {"connection": status} if status else {}
+
+
+async def _ftth(client: FreeboxClient) -> dict:
+    status = await client.call("GET", "connection/ftth/")
+    return {"ftth": status} if status else {}
+
+
+def optical_power(status: dict, key: str) -> float | None:
+    """Puissance optique en dBm (l'API la donne multipliée par 100)."""
+    value = status.get(key)
+    if value is None or not status.get("sfp_has_power_report"):
+        return None
+    return value / 100
+
+
 FETCHERS: dict[str, Callable[[FreeboxClient], Awaitable[dict]]] = {
     "redir": _redirections,
     "dmz": _dmz,
@@ -57,6 +75,8 @@ FETCHERS: dict[str, Callable[[FreeboxClient], Awaitable[dict]]] = {
     "vpn": _vpn,
     "vm": _vms,
     "dhcp": _leases,
+    "connection": _connection,
+    "ftth": _ftth,
 }
 
 

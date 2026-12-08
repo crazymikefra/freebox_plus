@@ -1,4 +1,4 @@
-# Freebox Plus (0.2.0)
+# Freebox Plus (0.3.0)
 
 Freebox API integration for home assistant
 
@@ -34,6 +34,8 @@ la page de l'appareil.
 | Serveur VPN | un interrupteur par serveur |
 | Machines virtuelles | démarrage / arrêt propre |
 | DHCP | capteur listant les baux statiques |
+| Connexion | capteur d'état (IP, plage de ports en attribut) |
+| Fibre | puissance optique reçue et émise (dBm) |
 
 Les machines virtuelles demandent en plus le droit de contrôle des VM.
 

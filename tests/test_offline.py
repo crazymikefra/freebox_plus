@@ -95,6 +95,9 @@ async def main():
         ("PUT", "vpn/3/config/", {"enabled": False}),
         ("POST", "vm/3/powerbutton"),
     ]
+    status = {"sfp_has_power_report": True, "sfp_pwr_rx": -1850}
+    assert modules.optical_power(status, "sfp_pwr_rx") == -18.5
+    assert modules.optical_power({}, "sfp_pwr_rx") is None
     print("OK")
 
 
