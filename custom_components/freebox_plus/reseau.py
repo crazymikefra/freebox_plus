@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 from .api import FreeboxClient
 
 
@@ -48,6 +50,12 @@ async def _lan_hosts(client) -> dict:
             "name": _host_name(host, ident["id"]),
             "active": host.get("active"),
         }
+    # Noms en double : la fin de l'adresse MAC les distingue
+    count = Counter(item["name"] for item in result.values())
+    for item in result.values():
+        suffix = f"({item['mac'][-5:]})"
+        if count[item["name"]] > 1 and not item["name"].endswith(suffix):
+            item["name"] = f"{item['name']} {suffix}"
     return result
 
 

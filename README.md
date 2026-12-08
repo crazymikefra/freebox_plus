@@ -64,7 +64,8 @@ ceux donnés sur la box.
 
 Un appareil sans nom principal sur la box prend un autre nom détecté par
 celle-ci, sinon son fabricant suivi de la fin de l'adresse MAC, sinon
-l'adresse MAC.
+l'adresse MAC. Quand plusieurs appareils portent le même nom, la fin de leur
+adresse MAC est ajoutée.
 
 Les capteurs de présence ne sont pas des « traqueurs » : ils ne servent pas
 directement à suivre la position d'une personne. La mise à jour depuis une

@@ -61,6 +61,24 @@ class TestEntities(unittest.IsolatedAsyncioTestCase):
             ["PC", "nas", "Fabricant (EE:FF)", mac],
         )
 
+    async def test_noms_en_double(self):
+        """Seuls les noms en double reçoivent la fin de l'adresse MAC."""
+        reseau = load("reseau")
+        hosts = [
+            {"id": key, "primary_name": name,
+             "l2ident": {"type": "mac_address", "id": mac}}
+            for key, name, mac in (
+                ("1", "Debian", "AA:AA:AA:AA:11:11"),
+                ("2", "Debian", "AA:AA:AA:AA:22:22"),
+                ("3", "PC", "AA:AA:AA:AA:33:33"),
+            )
+        ]
+        result = await reseau.RESEAU_FETCHERS["lanhost"](FakeClient({"lan/browser/pub/": hosts}))
+        self.assertEqual(
+            [result[key]["name"] for key in "123"],
+            ["Debian (11:11)", "Debian (22:22)", "PC"],
+        )
+
     async def test_nettoyage(self):
         """Seuls les traqueurs et les appareils qui ne sont pas à nous sont retirés."""
         nettoyage = load("nettoyage")
