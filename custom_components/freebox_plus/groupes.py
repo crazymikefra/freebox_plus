@@ -42,6 +42,7 @@ MODULE_GROUPS = {
     "temp": "box",
     "fan": "box",
     "calls": "services",
+    "voicemail": "services",
     "update": "box",
     "ddns": "services",
     "wifipause": "wifi",

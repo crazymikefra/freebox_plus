@@ -56,11 +56,25 @@ async def _calls(client: FreeboxClient) -> dict:
     }
 
 
+async def _voicemail(client: FreeboxClient) -> dict:
+    messages = await client.call("GET", "call/voicemail/") or []
+    unread = [m for m in messages if not m.get("read")]
+    last = max(unread, key=lambda m: m.get("date", 0), default={})
+    # Ni numéro ni identifiant : données personnelles
+    return {
+        "voicemail": {
+            "unread": len(unread),
+            "last_date": last.get("date"),
+            "last_duration": last.get("duration"),
+        }
+    }
+
 OFFICIEL_FETCHERS = {
     "temp": _temps,
     "fan": _fans,
     "rate": _rates,
     "calls": _calls,
+    "voicemail": _voicemail,
 }
 
 
@@ -92,6 +106,13 @@ SENSORS["calls"] = SensorModule(
     icon="mdi:phone-missed",
 )
 
+
+SENSORS["voicemail"] = SensorModule(
+    name=lambda s: "Messages vocaux non lus",
+    value=lambda s: s.get("unread"),
+    attributes=("last_date", "last_duration"),
+    icon="mdi:voicemail",
+)
 
 ACTIONS = {
     "reboot": (

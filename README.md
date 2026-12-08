@@ -1,12 +1,16 @@
 # Freebox Plus (0.4.0)
 
-Freebox API integration for home assistant
+Intégration Home Assistant non officielle pour l'API Freebox OS : redirections
+de ports, Wi-Fi, VPN, contrôle parental, volets Somfy RTS et bien d'autres
+réglages. Développée et essayée sur une **Freebox Delta** ; certaines fonctions
+dépendent du modèle de box.
+
+Elle peut cohabiter avec l'intégration officielle `freebox`. Certaines entités
+font alors doublon (présence, températures, appels, Wi-Fi, redémarrage).
 
 ## Installation
 
-### Avec HACS (dépôt public uniquement)
-HACS ne gère pas les dépôts privés.
-
+### Avec HACS
 1. HACS > menu ⋮ > Dépôts personnalisés.
 2. Ajouter `https://github.com/crazymikefra/freebox_plus`, type **Intégration**.
 3. Télécharger **Freebox Plus**, puis redémarrer Home Assistant.
@@ -15,58 +19,81 @@ HACS ne gère pas les dépôts privés.
 Copier `custom_components/freebox_plus` dans `/config/custom_components/`,
 puis redémarrer Home Assistant.
 
+Après chaque mise à jour, un redémarrage de Home Assistant est nécessaire.
+
 ## Configuration
 1. Paramètres > Appareils et services > Ajouter une intégration > Freebox Plus.
 2. Valider la demande sur l'écran du Freebox Server.
-3. Dans Freebox OS : Paramètres > Gestion des accès > Applications,
-   donner à « Home Assistant Freebox Plus » le droit
-   « Modification des réglages de la Freebox ».
+3. Dans Freebox OS : Paramètres > Gestion des accès > Applications, donner à
+   « Home Assistant Freebox Plus » les droits voulus.
+
+| Droit (selon les libellés de Freebox OS) | Nécessaire pour |
+|---|---|
+| Modification des réglages de la Freebox | la plupart des commandes |
+| Profils / contrôle parental | pause Internet par profil |
+| Journal d'appels | appels manqués, messagerie vocale |
+| Téléchargements | mode des téléchargements |
+| Enregistrements TV | programmations |
+| Maison connectée | volets |
+| Contrôle des VM | machines virtuelles |
+
+Une fonction sans le droit requis, ou absente de la box, est indisponible sans
+bloquer le reste. Le journal indique « Module … indisponible ».
+
+Si l'accès est révoqué sur la box, Home Assistant propose de reconfigurer
+l'intégration. Il faut ensuite redonner les droits dans Freebox OS.
 
 ## Entités
-Elles sont réparties en sous-appareils de « Freebox Plus » : Pare-feu, Wi-Fi,
-VPN, Services, Réseau local, Wake-on-LAN, Boîtier, Player et Domotique. Les noms suivent ceux
-donnés sur la box.
 
-Les interrupteurs sont désactivés par défaut : activer ceux voulus depuis
-la page de l'appareil.
+Elles sont réparties en sous-appareils de « Freebox Plus ». Les noms suivent
+ceux donnés sur la box.
 
-| Module | Entité |
+| Sous-appareil | Contenu |
 |---|---|
-| Redirections de ports | un interrupteur par règle |
-| DMZ | un interrupteur |
-| Wi-Fi | un interrupteur par réseau et par radio |
-| Serveur VPN | un interrupteur par serveur |
-| Machines virtuelles | démarrage / arrêt propre |
-| Services | FTP, UPnP IGD, UPnP AV, partages Windows et Mac, AirMedia |
-| Disques | température et espace libre par partition |
-| Ports Ethernet et SFP | état du lien |
-| Téléchargements | nombre de tâches actives et débits |
-| Freeplug | état de chaque boîtier |
-| Profils | « Pause Internet » par profil (blocage jusqu'à désactivation) |
-| Wake-on-LAN | un bouton par appareil connu (désactivé par défaut) |
-| Planifications et écran | Wi-Fi, veille, bandeau LED, WPS, masquage à l'écran (selon le modèle) |
-| Luminosité | écran et bandeau LED (curseurs) |
-| Wi-Fi invité | nombre d'accès actifs, sans les clés |
-| Téléchargements (mode) | planification, normal, réduit ou pause |
-| Enregistrements TV | capteur des programmations (lecture seule) |
-| Freebox Player | lecteur multimédia : lecture, pistes, volume |
-| Volets Somfy RTS | monter, stop, descendre (état indicatif) |
-| Système | températures, ventilateur, débits instantanés |
-| Appels | appels manqués, bouton « marquer comme lus » |
-| Présence | un traqueur par appareil du réseau |
-| Box | Wi-Fi général et redémarrage (désactivés par défaut) |
-| Mise à jour et DynDNS | état (lecture seule) |
-| Actions | `disable_wifi` (coupure temporaire), `create_guest_access` (invité) |
-| DHCP | capteur listant les baux statiques |
-| Connexion | capteur d'état (IP, plage de ports en attribut) |
-| Fibre | puissance optique reçue et émise (dBm) |
+| Freebox Plus | état de la connexion, débits instantanés, puissance optique (dBm) |
+| Pare-feu | un interrupteur par redirection de ports, DMZ |
+| Wi-Fi | un interrupteur par réseau et par radio, Wi-Fi général, planification, WPS, accès invités actifs, durée de coupure temporaire |
+| VPN | un interrupteur par serveur VPN |
+| Services | FTP, UPnP IGD et AV, partages Windows et Mac, AirMedia, téléchargements et leur mode, enregistrements TV, appels manqués, messagerie vocale, DynDNS |
+| Réseau local | « Pause Internet » par profil, ports Ethernet et SFP, Freeplug, baux DHCP statiques |
+| Wake-on-LAN | un bouton « Réveiller » par appareil connu |
+| Boîtier | températures, ventilateur, disques, écran, veille, bandeau LED, mise à jour, redémarrage, machines virtuelles |
+| Domotique | volets Somfy RTS (monter, stop, descendre) |
+| Player | lecteur multimédia, si le Player propose l'API de commande |
 
-Les machines virtuelles demandent en plus le droit de contrôle des VM.
+La présence des appareils du réseau est fournie par des entités « traqueur ».
 
-**Attention :** si Home Assistant tourne dans une VM de la Freebox, ne pas
-activer l'interrupteur de cette VM : l'éteindre couperait Home Assistant.
+### Activation par défaut
+- **Actifs :** capteurs, volets, Player.
+- **Désactivés :** interrupteurs, boutons, curseurs de luminosité et mode des
+  téléchargements. Les traqueurs sont le plus souvent désactivés par Home
+  Assistant.
 
-## Action générique
+Pour en activer plusieurs : Paramètres > Appareils et services > Entités,
+filtrer sur Freebox Plus, sélectionner puis « Activer ».
+
+## Actions
+
+Toutes sont réservées aux administrateurs (et aux automatisations).
+
+Couper le Wi-Fi pour une durée :
+```yaml
+action: freebox_plus.disable_wifi
+data:
+  minutes: 30
+```
+
+Créer un accès Wi-Fi invité temporaire. Le mot de passe est renvoyé dans la
+réponse ; par défaut, un seul appareil et Internet uniquement :
+```yaml
+action: freebox_plus.create_guest_access
+data:
+  description: Ami de passage
+  hours: 4
+response_variable: invite
+```
+
+Appeler directement l'API :
 ```yaml
 action: freebox_plus.call_api
 data:
@@ -75,8 +102,37 @@ data:
 response_variable: reponse
 ```
 
+## Précautions
+- Les méthodes autres que `GET` de `call_api` modifient la box.
+- Les réponses de `call_api` peuvent contenir des secrets (clés Wi-Fi, codes
+  radio des volets, mots de passe de caméras) : ne pas les publier.
+- Certains attributs contiennent des données personnelles : adresses IP et MAC,
+  nom du dernier appel manqué. Vérifier avant de partager une capture.
+- Si Home Assistant tourne dans une VM de la Freebox, ne pas éteindre cette VM.
+- DMZ, Wi-Fi général, redémarrage, planifications et pause Internet peuvent
+  couper l'accès au réseau : les essayer depuis une machine câblée.
+- Les volets RTS ne renvoient pas leur position : l'état affiché est indicatif.
+
+## État des essais
+
+Essayé sur une Freebox Delta : appairage et ré-authentification, HTTPS,
+redirections de ports, pause Internet, sous-appareils et la plupart des
+capteurs de connexion et de réseau.
+
+Pas encore essayé en réel : volets, actions Wi-Fi, services, Wi-Fi, VPN, DMZ,
+machines virtuelles, Wake-on-LAN, luminosité, messagerie vocale. Le lecteur
+multimédia n'a pas pu l'être : le Player POP ne propose pas l'API.
+
+## Développement
+
+Tests sans dépendance, avec une fausse box et un faux Home Assistant :
+```bash
+python3 -B -m unittest discover -s tests
+```
+
 ## Limites
 - HTTPS avec les certificats racine de Free, avec repli sur HTTP s'il échoue
   (voir l'attribut `liaison_box` du capteur de connexion).
-- Si l'accès est révoqué sur la box, Home Assistant propose de le
-  reconfigurer ; redonner ensuite les droits dans Freebox OS.
+- L'alarme, les caméras et les détecteurs ne sont pas gérés.
+- Les opérations destructrices (formatage, suppressions, réinitialisation du
+  Wi-Fi, utilisateurs VPN, extinction) ne sont volontairement pas proposées.
