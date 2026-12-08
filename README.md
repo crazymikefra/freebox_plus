@@ -62,6 +62,10 @@ ceux donnés sur la box.
 | Player | lecteur multimédia, si le Player propose l'API de commande |
 | Présence | un capteur « connecté / déconnecté » par appareil connu du réseau |
 
+Un appareil sans nom principal sur la box prend un autre nom détecté par
+celle-ci, sinon son fabricant suivi de la fin de l'adresse MAC, sinon
+l'adresse MAC.
+
 Les capteurs de présence ne sont pas des « traqueurs » : ils ne servent pas
 directement à suivre la position d'une personne. La mise à jour depuis une
 version qui créait des traqueurs les retire, avec les appareils en trop.

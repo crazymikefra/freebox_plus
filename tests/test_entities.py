@@ -43,6 +43,24 @@ class TestEntities(unittest.IsolatedAsyncioTestCase):
         data["lanhost"]["h1"].update(name="Bureau", active=False)
         self.assertEqual((sensor.name, sensor.is_on), ("Bureau", False))
 
+    async def test_noms_des_appareils(self):
+        """Repli : nom principal, autre nom, fabricant, puis adresse MAC."""
+        reseau = load("reseau")
+        mac = "AA:BB:CC:DD:EE:FF"
+        ident = {"type": "mac_address", "id": mac}
+        hosts = [
+            {"id": "1", "l2ident": ident, "primary_name": "PC", "vendor_name": "V"},
+            {"id": "2", "l2ident": ident, "primary_name": "",
+             "names": [{"name": ""}, {"name": "nas", "source": "mdns"}]},
+            {"id": "3", "l2ident": ident, "names": [], "vendor_name": "Fabricant"},
+            {"id": "4", "l2ident": ident, "vendor_name": ""},
+        ]
+        result = await reseau.RESEAU_FETCHERS["lanhost"](FakeClient({"lan/browser/pub/": hosts}))
+        self.assertEqual(
+            [result[key]["name"] for key in "1234"],
+            ["PC", "nas", "Fabricant (EE:FF)", mac],
+        )
+
     async def test_nettoyage(self):
         """Seuls les traqueurs et les appareils qui ne sont pas à nous sont retirés."""
         nettoyage = load("nettoyage")

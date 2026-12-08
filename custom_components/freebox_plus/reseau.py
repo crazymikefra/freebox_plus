@@ -23,6 +23,19 @@ async def _parental(client: FreeboxClient) -> dict:
     return result
 
 
+def _host_name(host: dict, mac: str) -> str:
+    """Nom principal, sinon autre nom détecté, sinon fabricant, sinon MAC."""
+    if host.get("primary_name"):
+        return host["primary_name"]
+    for other in host.get("names") or []:
+        if other.get("name"):
+            return other["name"]
+    if host.get("vendor_name"):
+        # La fin de l'adresse distingue les appareils d'un même fabricant
+        return f"{host['vendor_name']} ({mac[-5:]})"
+    return mac
+
+
 async def _lan_hosts(client) -> dict:
     hosts = await client.call("GET", "lan/browser/pub/")  # type: ignore
     result: dict = {}
@@ -32,7 +45,7 @@ async def _lan_hosts(client) -> dict:
             continue
         result[host["id"]] = {
             "mac": ident["id"],
-            "name": host.get("primary_name") or ident["id"],
+            "name": _host_name(host, ident["id"]),
             "active": host.get("active"),
         }
     return result
