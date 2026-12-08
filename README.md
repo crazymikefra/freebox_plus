@@ -5,8 +5,9 @@ de ports, Wi-Fi, VPN, contrôle parental, volets Somfy RTS et bien d'autres
 réglages. Développée et essayée sur une **Freebox Delta** ; certaines fonctions
 dépendent du modèle de box.
 
-Elle peut cohabiter avec l'intégration officielle `freebox`. Certaines entités
-font alors doublon (présence, températures, appels, Wi-Fi, redémarrage).
+Elle complète l'intégration officielle `freebox`, sans la remplacer, et peut
+cohabiter avec elle. Certaines entités font alors doublon (présence,
+températures, appels, Wi-Fi, redémarrage).
 
 ## Installation
 
@@ -143,3 +144,6 @@ python3 -B -m unittest discover -s tests
 - L'alarme, les caméras et les détecteurs ne sont pas gérés.
 - Les opérations destructrices (formatage, suppressions, réinitialisation du
   Wi-Fi, utilisateurs VPN, extinction) ne sont volontairement pas proposées.
+
+## Licence
+[MIT](LICENSE)
