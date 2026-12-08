@@ -30,13 +30,12 @@ La couche Home Assistant n'a pas de test automatisé.
 Validé sur la Delta :
 appairage, liste des redirections, baux DHCP, état de connexion,
 puissance optique, bascule d'une redirection (vérifiée dans Freebox OS),
-liaison en HTTPS (`liaison_box: https`).
+liaison en HTTPS (`liaison_box: https`), ré-authentification, sous-appareils,
+pause Internet par profil (dans les deux sens, liste des appareils intacte).
 
 À tester :
 - interrupteurs DMZ, Wi-Fi, serveur VPN et VM ;
-- commandes des services, pause par profil, Wake-on-LAN, luminosité,
-  mode des téléchargements et Player ;
-- ré-authentification après révocation de l'accès.
+- commandes des services, Wake-on-LAN, luminosité, mode des téléchargements.
 
 Player : celui de l'installation (POP) n'expose pas l'API de commande
 (`api_available: false`, sans `id`) ; `media_player.py` n'est pas testé en réel.
