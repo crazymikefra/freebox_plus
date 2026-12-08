@@ -29,7 +29,12 @@ from .const import CONF_APP_TOKEN, DOMAIN
 from .modules import fetch_all
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CALL_API_SCHEMA = vol.Schema(

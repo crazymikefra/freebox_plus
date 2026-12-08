@@ -1,0 +1,56 @@
+"""Module réseau."""
+
+from __future__ import annotations
+
+from .api import FreeboxClient
+
+
+async def _parental(client: FreeboxClient) -> dict:
+    controls = await client.call("GET", "network_control")  # type: ignore
+    if not controls:
+        return {}
+    profiles = await client.call("GET", "profile")  # type: ignore
+    names = {p["id"]: p.get("name") for p in profiles or []}
+    result: dict = {}
+    for c in controls:
+        result[c["profile_id"]] = {
+            "id": c["profile_id"],
+            "name": names.get(c["profile_id"]) or str(c["profile_id"]),
+            "override": c.get("override"),
+            "override_mode": c.get("override_mode"),
+            "current_mode": c.get("current_mode"),
+        }
+    return result
+
+
+async def _lan_hosts(client) -> dict:
+    hosts = await client.call("GET", "lan/browser/pub/")  # type: ignore
+    result: dict = {}
+    for host in hosts or []:
+        ident = host.get("l2ident") or {}
+        if ident.get("type") != "mac_address" or not ident.get("id"):
+            continue
+        result[host["id"]] = {
+            "mac": ident["id"],
+            "name": host.get("primary_name") or ident["id"],
+        }
+    return result
+
+
+RESEAU_FETCHERS = {"parental": _parental, "lanhost": _lan_hosts}
+
+
+def is_paused(control: dict) -> bool:
+    return bool(control.get("override")) and control.get("override_mode") == "denied"
+
+
+async def set_pause(client, profile_id, on: bool):
+    if on:
+        body = {"override": True, "override_mode": "denied", "override_until": 0}
+    else:
+        body = {"override": False}
+    return await client.call("PUT", f"network_control/{profile_id}", body)
+
+
+async def wake(client, mac: str):
+    return await client.call("POST", "lan/wol/pub/", {"mac": mac, "password": ""})

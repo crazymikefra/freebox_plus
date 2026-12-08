@@ -38,6 +38,11 @@ la page de l'appareil.
 | Ports Ethernet et SFP | état du lien |
 | Téléchargements | nombre de tâches actives et débits |
 | Freeplug | état de chaque boîtier |
+| Profils | « Pause Internet » par profil (blocage jusqu'à désactivation) |
+| Wake-on-LAN | un bouton par appareil connu (désactivé par défaut) |
+| Planifications et écran | Wi-Fi, veille, bandeau LED, WPS, masquage à l'écran (selon le modèle) |
+| Luminosité | écran et bandeau LED (curseurs) |
+| Wi-Fi invité | nombre d'accès actifs, sans les clés |
 | DHCP | capteur listant les baux statiques |
 | Connexion | capteur d'état (IP, plage de ports en attribut) |
 | Fibre | puissance optique reçue et émise (dBm) |

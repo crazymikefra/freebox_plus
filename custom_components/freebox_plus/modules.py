@@ -12,7 +12,9 @@ import logging
 from typing import Any
 
 from .api import FreeboxClient, FreeboxError
+from .confort import CONFORT_FETCHERS
 from .monitoring import MONITORING_FETCHERS
+from .reseau import RESEAU_FETCHERS, is_paused, set_pause
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -69,7 +71,14 @@ SERVICES: dict[str, tuple[str, str, str]] = {
     "samba_files": ("Partage de fichiers Windows", "netshare/samba/", "file_share_enabled"),
     "samba_print": ("Partage d'imprimante Windows", "netshare/samba/", "print_share_enabled"),
     "afp": ("Partage de fichiers Mac", "netshare/afp/", "enabled"),
-    "airmedia": ("AirMedia", "airmedia/config/", "enabled")
+    "airmedia": ("AirMedia", "airmedia/config/", "enabled"),
+    "wifi_planning": ("Planification du Wi-Fi", "wifi/planning/", "use_planning"),
+    "wps": ("WPS", "wifi/wps/config/", "enabled"),
+    "standby_planning": ("Planification de la veille", "standby/config/", "use_planning"),
+    "ledstrip_planning": ("Planification du bandeau LED", "ledstrip/planning/", "use_planning"),
+    "led_strip": ("Bandeau LED", "lcd/config/", "led_strip_enabled"),
+    "hide_wifi_key": ("Masquer la clé Wi-Fi à l'écran", "lcd/config/", "hide_wifi_key"),
+    "hide_status_led": ("Masquer le voyant d'état", "lcd/config/", "hide_status_led"),
 }
 
 async def _services(client: FreeboxClient) -> dict:
@@ -112,6 +121,9 @@ FETCHERS: dict[str, Callable[[FreeboxClient], Awaitable[dict]]] = {
 
 
 FETCHERS.update(MONITORING_FETCHERS)
+FETCHERS.update(RESEAU_FETCHERS)
+FETCHERS.update(CONFORT_FETCHERS)
+
 
 async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
     """Lit tous les modules ; un module en échec n'arrête pas les autres.
@@ -217,5 +229,12 @@ SWITCHES: dict[str, SwitchModule] = {
         set=lambda c, i, on: c.call("PUT", SERVICES[i][1], {SERVICES[i][2]: on}),
         attributes=(),
         icon="mdi:server-network",
+    ),
+    "parental": SwitchModule(
+        name=lambda p: f"Pause Internet {p['name']}",
+        is_on=is_paused,
+        set=set_pause,
+        attributes=("current_mode",),
+        icon="mdi:account-cancel",
     ),
 }
