@@ -45,6 +45,9 @@ async def _players(client) -> dict:
     players = await client.call("GET", "player") or []
     result = {}
     for p in players:
+        # Certaines entrées n'ont pas d'identifiant : rien à piloter
+        if p.get("id") is None:
+            continue
         item = {
             "name": p.get("device_name") or f"Player {p['id']}",
             "api_version": p.get("api_version"),

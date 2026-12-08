@@ -38,6 +38,9 @@ liaison en HTTPS (`liaison_box: https`).
   mode des téléchargements et Player ;
 - ré-authentification après révocation de l'accès.
 
+Player : celui de l'installation (POP) n'expose pas l'API de commande
+(`api_available: false`, sans `id`) ; `media_player.py` n'est pas testé en réel.
+
 Release GitHub : à créer quand la version sera stable.
 
 ## Documentation API
