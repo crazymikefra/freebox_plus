@@ -4,13 +4,13 @@ from homeassistant.components.number import NumberEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.device_registry import DeviceInfo
+
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FreeboxError
 from .confort import set_number
-from .const import DOMAIN
+from .groupes import device_info
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -42,11 +42,7 @@ class FreeboxNumber(CoordinatorEntity, NumberEntity):
         self._key = key
         self._attr_unique_id = f"{entry.unique_id}_lcd_{key}"
         self._attr_name = coordinator.data["lcd"][key]["label"]
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.unique_id)},
-            name="Freebox Plus",
-            manufacturer="Free",
-        )
+        self._attr_device_info = device_info(entry, "lcd")
 
     @property
     def _item(self):

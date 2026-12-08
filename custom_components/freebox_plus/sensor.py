@@ -10,11 +10,11 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
+
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .groupes import device_info
 from .modules import optical_power
 from .monitoring import SENSORS
 
@@ -62,11 +62,7 @@ class FreeboxSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry: ConfigEntry, key: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.unique_id}_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.unique_id)},
-            name="Freebox Plus",
-            manufacturer="Free",
-        )
+        self._attr_device_info = device_info(entry, getattr(self, "_module", None))
 
     @property
     def available(self) -> bool:
@@ -145,6 +141,7 @@ class FreeboxItemSensor(FreeboxSensor):
         self._module = module
         self._item_id = item_id
         self._spec = SENSORS[module]
+        self._attr_device_info = device_info(entry, module, item_id)
         self._attr_name = self._spec.name(coordinator.data[module][item_id])
         self._attr_icon = self._spec.icon
         self._attr_native_unit_of_measurement = self._spec.unit
@@ -152,6 +149,12 @@ class FreeboxItemSensor(FreeboxSensor):
     @property
     def _item(self):
         return self._data.get(self._item_id)
+
+    @property
+    def name(self) -> str:
+        # Suit le nom donné sur la box
+        return self._spec.name(self._item) if self._item else self._attr_name
+
 
     @property
     def available(self) -> bool:

@@ -6,12 +6,11 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FreeboxError
-from .const import DOMAIN
+from .groupes import device_info
 from .modules import SWITCHES
 
 
@@ -54,15 +53,16 @@ class FreeboxSwitch(CoordinatorEntity, SwitchEntity):
         self._attr_unique_id = f"{entry.unique_id}_{module}_{item_id}"
         self._attr_name = self._spec.name(coordinator.data[module][item_id])
         self._attr_icon = self._spec.icon
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.unique_id)},
-            name="Freebox Plus",
-            manufacturer="Free",
-        )
+        self._attr_device_info = device_info(entry, module, item_id)
 
     @property
     def _item(self) -> dict | None:
         return self.coordinator.data.get(self._module, {}).get(self._item_id)
+
+    @property
+    def name(self) -> str:
+        # Suit le nom donné sur la box
+        return self._spec.name(self._item) if self._item else self._attr_name
 
     @property
     def available(self) -> bool:

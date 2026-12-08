@@ -23,6 +23,10 @@ puis redémarrer Home Assistant.
    « Modification des réglages de la Freebox ».
 
 ## Entités
+Elles sont réparties en sous-appareils de « Freebox Plus » : Pare-feu, Wi-Fi,
+VPN, Services, Réseau local, Wake-on-LAN et Boîtier. Les noms suivent ceux
+donnés sur la box.
+
 Les interrupteurs sont désactivés par défaut : activer ceux voulus depuis
 la page de l'appareil.
 

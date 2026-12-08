@@ -14,6 +14,7 @@ Besoin de départ : activer et désactiver des redirections de ports depuis HA.
 - `monitoring.py` : capteurs en lecture seule (`SENSORS`), sans import HA.
 - `reseau.py`, `button.py` : pause par profil et Wake-on-LAN.
 - `confort.py`, `number.py` : luminosité et accès Wi-Fi invité.
+- `groupes.py` : répartition en sous-appareils ; y inscrire tout nouveau module.
 - `__init__.py` : coordinateur (30 s) et action `freebox_plus.call_api`.
 - `switch.py`, `sensor.py`, `config_flow.py` : couche Home Assistant.
 

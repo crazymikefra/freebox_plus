@@ -4,12 +4,11 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import FreeboxError
-from .const import DOMAIN
+from .groupes import device_info
 from .reseau import wake
 
 
@@ -44,15 +43,16 @@ class WakeButton(CoordinatorEntity, ButtonEntity):
         self._host_id = host_id
         self._attr_unique_id = f"{entry.unique_id}_wol_{host_id}"
         self._attr_name = f"Réveiller {coordinator.data['lanhost'][host_id]['name']}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.unique_id)},
-            name="Freebox Plus",
-            manufacturer="Free",
-        )
+        self._attr_device_info = device_info(entry, "lanhost")
 
     @property
     def _item(self):
         return self.coordinator.data.get("lanhost", {}).get(self._host_id)
+
+    @property
+    def name(self) -> str:
+        # Suit le nom donné sur la box
+        return f"Réveiller {self._item['name']}" if self._item else self._attr_name
 
     @property
     def available(self):
