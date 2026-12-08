@@ -1,0 +1,43 @@
+# Freebox Plus
+
+Intégration personnalisée Home Assistant (domaine `freebox_plus`) pour l'API
+Freebox OS, complémentaire de l'intégration officielle `freebox`.
+Box cible : Freebox Delta. Dépôt privé, publication HACS envisagée plus tard.
+Besoin de départ : activer et désactiver des redirections de ports depuis HA.
+
+Échanger et commenter en français.
+
+## Architecture (`custom_components/freebox_plus/`)
+- `api.py` : client (appairage, session HMAC-SHA1, HTTPS avec repli HTTP).
+- `modules.py` : lectures (`FETCHERS`) et commandes (`SWITCHES`), sans import HA.
+- `__init__.py` : coordinateur (30 s) et action `freebox_plus.call_api`.
+- `switch.py`, `sensor.py`, `config_flow.py` : couche Home Assistant.
+
+Pour ajouter un module : une fonction de lecture renvoyant `{id: objet}`,
+l'inscrire dans `FETCHERS`, puis dans `SWITCHES` s'il se commande.
+
+## Tests
+`python3 -B tests/test_offline.py` (fausse box, sans dépendance).
+La couche Home Assistant n'a pas de test automatisé.
+
+## État au 08/12/2026 (version 0.4.0)
+Validé sur la Delta (capture avec les capteurs de la 0.3.0) :
+appairage, liste des redirections, baux DHCP, état de connexion,
+puissance optique.
+
+À tester :
+- bascule d'une redirection (priorité), à vérifier dans Freebox OS ;
+- HTTPS : attribut `liaison_box` du capteur de connexion ;
+- interrupteurs DMZ, Wi-Fi, serveur VPN et VM.
+
+## Documentation API
+- En ligne, ancienne (v2/v4) : https://dev.freebox.fr/sdk/os/
+- Plus récente, hébergée par la box : http://mafreebox.freebox.fr/doc/index.html
+- Les chemins des VM (`vm/`) n'ont pas été vérifiés dans une documentation.
+
+## Précautions
+- Les interrupteurs restent désactivés par défaut.
+- Ne jamais exposer ni journaliser la configuration Wi-Fi (elle contient la
+  clé), ni `app_token` ou `session_token`.
+- Si HA tourne dans une VM de la Freebox, ne pas éteindre cette VM.
+- Sur la vraie box, demander avant toute écriture (POST, PUT, DELETE).
