@@ -1,6 +1,11 @@
 {
   "domain": "freebox_plus",
   "name": "Freebox Plus",
+  "categories": [
+    "computers_network.routers_network",
+    "presence_location.network_presence",
+    "blinds_curtains"
+  ],
   "codeowners": [
     "@crazymikefra"
   ],
