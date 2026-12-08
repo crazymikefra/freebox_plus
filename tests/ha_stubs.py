@@ -152,10 +152,11 @@ def install():
         MediaPlayerState=Anything(),
     )
     _module(
-        "homeassistant.components.device_tracker",
-        ScannerEntity=type("ScannerEntity", (), {}),
-        SourceType=Anything(),
+        "homeassistant.components.binary_sensor",
+        BinarySensorEntity=type("BinarySensorEntity", (), {}),
+        BinarySensorDeviceClass=Anything(),
     )
+    _module("homeassistant.helpers.entity_registry")
     _module(
         "homeassistant.config_entries",
         ConfigEntry=object,

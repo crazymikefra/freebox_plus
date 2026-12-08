@@ -25,8 +25,50 @@ class TestEntities(unittest.IsolatedAsyncioTestCase):
 
     async def test_platforms_load(self):
         """Chaque plateforme doit se charger sans erreur."""
-        for name in ("button", "cover", "device_tracker", "media_player", "number", "select", "sensor", "switch"):
+        for name in ("binary_sensor", "button", "cover", "media_player", "number", "select", "sensor", "switch"):
             load(name)
+
+    async def test_presence(self):
+        """Un capteur par appareil, tous dans le sous-appareil Présence."""
+        binary_sensor = load("binary_sensor")
+        data = {"lanhost": {"h1": {"mac": "AA", "name": "PC", "active": True}}}
+        coord = FakeCoordinator(data)
+        added = []
+        await binary_sensor.async_setup_entry(None, FakeEntry(coord), lambda e: added.extend(e))
+        self.assertEqual(len(added), 1)
+        sensor = added[0]
+        self.assertEqual((sensor.name, sensor.is_on), ("PC", True))
+        self.assertEqual(sensor._attr_device_info["name"], "Freebox Présence")
+        self.assertFalse(sensor._attr_entity_registry_enabled_default)
+        data["lanhost"]["h1"].update(name="Bureau", active=False)
+        self.assertEqual((sensor.name, sensor.is_on), ("Bureau", False))
+
+    async def test_nettoyage(self):
+        """Seuls les traqueurs et les appareils qui ne sont pas à nous sont retirés."""
+        nettoyage = load("nettoyage")
+        removed, detached = [], []
+        ns = types.SimpleNamespace
+        entities = [
+            ns(domain="device_tracker", entity_id="device_tracker.a"),
+            ns(domain="switch", entity_id="switch.b"),
+        ]
+        devices = [
+            ns(id="main", identifiers={("freebox_plus", "u")}),
+            ns(id="mac", identifiers=set()),
+            ns(id="autre", identifiers={("hue", "1")}),
+        ]
+        nettoyage.er.async_get = lambda hass: ns(async_remove=removed.append)
+        nettoyage.er.async_entries_for_config_entry = lambda reg, entry_id: entities
+        nettoyage.dr.async_get = lambda hass: ns(
+            async_update_device=lambda device_id, **kw: detached.append((device_id, kw))
+        )
+        nettoyage.dr.async_entries_for_config_entry = lambda reg, entry_id: devices
+        nettoyage.async_remove_trackers(None, ns(entry_id="e"))
+        self.assertEqual(removed, ["device_tracker.a"])
+        self.assertEqual(
+            detached,
+            [("mac", {"remove_config_entry_id": "e"}), ("autre", {"remove_config_entry_id": "e"})],
+        )
 
     async def test_cover_entity(self):
         """Test du module cover et de ses actions."""
@@ -52,6 +94,7 @@ class TestEntities(unittest.IsolatedAsyncioTestCase):
         ]
         for exp in expected:
             self.assertIn(exp, client.sent)
+
 
     async def test_switch_entity(self):
         """Test du module switch et de la mise à jour du nom."""

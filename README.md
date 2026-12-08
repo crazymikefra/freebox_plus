@@ -60,14 +60,16 @@ ceux donnés sur la box.
 | Boîtier | températures, ventilateur, disques, écran, veille, bandeau LED, mise à jour, redémarrage, machines virtuelles |
 | Domotique | volets Somfy RTS (monter, stop, descendre) |
 | Player | lecteur multimédia, si le Player propose l'API de commande |
+| Présence | un capteur « connecté / déconnecté » par appareil connu du réseau |
 
-La présence des appareils du réseau est fournie par des entités « traqueur ».
+Les capteurs de présence ne sont pas des « traqueurs » : ils ne servent pas
+directement à suivre la position d'une personne. La mise à jour depuis une
+version qui créait des traqueurs les retire, avec les appareils en trop.
 
 ### Activation par défaut
 - **Actifs :** capteurs, volets, Player.
-- **Désactivés :** interrupteurs, boutons, curseurs de luminosité et mode des
-  téléchargements. Les traqueurs sont le plus souvent désactivés par Home
-  Assistant.
+- **Désactivés :** interrupteurs, boutons, curseurs de luminosité, mode des
+  téléchargements et capteurs de présence.
 
 Pour en activer plusieurs : Paramètres > Appareils et services > Entités,
 filtrer sur Freebox Plus, sélectionner puis « Activer ».

@@ -14,6 +14,7 @@ GROUPS = {
     "box": "Freebox Boîtier",
     "player": "Freebox Player",
     "domotique": "Freebox Domotique",
+    "presence": "Freebox Présence",
 }
 
 # 2) MODULE_GROUPS mapping
@@ -46,6 +47,7 @@ MODULE_GROUPS = {
     "update": "box",
     "ddns": "services",
     "wifipause": "wifi",
+    "presence": "presence",
 }
 
 # 3) SERVICE_GROUPS mapping for module "service"
