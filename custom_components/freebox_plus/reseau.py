@@ -45,11 +45,16 @@ def is_paused(control: dict) -> bool:
 
 
 async def set_pause(client, profile_id, on: bool):
+    # La box exige la liste des adresses MAC : on relit le profil et on la renvoie telle quelle
+    path = f"network_control/{profile_id}"
+    current = await client.call("GET", path) or {}
+    keys = ("profile_id", "macs", "cdayranges", "override", "override_mode", "override_until")
+    body = {key: current[key] for key in keys if key in current}
+    body["override"] = on
     if on:
-        body = {"override": True, "override_mode": "denied", "override_until": 0}
-    else:
-        body = {"override": False}
-    return await client.call("PUT", f"network_control/{profile_id}", body)
+        body["override_mode"] = "denied"
+        body["override_until"] = 0
+    return await client.call("PUT", path, body)
 
 
 async def wake(client, mac: str):
