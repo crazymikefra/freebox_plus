@@ -80,6 +80,9 @@ class ConnectionSensor(FreeboxSensor):
     _module = "connection"
     _attr_name = "Connexion Internet"
     _attr_icon = "mdi:wan"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["going_up", "up", "going_down", "down"]
+    _attr_translation_key = "connection_state"
 
     def __init__(self, coordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "connection_state")
@@ -92,11 +95,14 @@ class ConnectionSensor(FreeboxSensor):
     def extra_state_attributes(self) -> dict:
         status = self._data.get("connection", {})
         keys = ("media", "type", "ipv4", "ipv6", "ipv4_port_range")
-        return {k: status.get(k) for k in keys}
+        attributes = {k: status.get(k) for k in keys}
+        attributes["liaison_box"] = "https" if self.coordinator.client.secure else "http"
+        return attributes
 
 
 class OpticalPowerSensor(FreeboxSensor):
     _module = "ftth"
+    _attr_icon = "mdi:sine-wave"
     _attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT

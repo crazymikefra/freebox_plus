@@ -40,5 +40,17 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "connection_state": {
+        "state": {
+          "going_up": "Connecting",
+          "up": "Connected",
+          "going_down": "Disconnecting",
+          "down": "Disconnected"
+        }
+      }
+    }
   }
 }

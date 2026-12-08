@@ -40,8 +40,11 @@ class Box:
         self.rule = {"id": 1, "enabled": True}
         self.token = None
         self.logins = 0
+        self.https = True
 
     def request(self, method, url, json=None, headers=None, **kw):
+        if url.startswith("https") and not self.https:
+            raise fake.ClientError("TLS refusé")
         path = url.split("box", 1)[1]
         ok = lambda r: Response({"success": True, "result": r})
         if path == "/api_version":
@@ -95,6 +98,13 @@ async def main():
         ("PUT", "vpn/3/config/", {"enabled": False}),
         ("POST", "vm/3/powerbutton"),
     ]
+    assert client.secure
+    plain = Box()
+    plain.https = False
+    fallback = api.FreeboxClient(plain, "box", "tok")
+    await fallback.discover()
+    assert not fallback.secure
+
     status = {"sfp_has_power_report": True, "sfp_pwr_rx": -1850}
     assert modules.optical_power(status, "sfp_pwr_rx") == -18.5
     assert modules.optical_power({}, "sfp_pwr_rx") is None

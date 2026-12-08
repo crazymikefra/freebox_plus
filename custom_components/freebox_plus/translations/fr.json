@@ -3,7 +3,9 @@
     "step": {
       "user": {
         "title": "Freebox Plus",
-        "data": { "host": "Adresse de la Freebox" }
+        "data": {
+          "host": "Adresse de la Freebox"
+        }
       },
       "link": {
         "title": "Autorisation",
@@ -24,9 +26,30 @@
       "name": "Appeler l'API Freebox",
       "description": "Appel direct à l'API Freebox OS (administrateurs).",
       "fields": {
-        "method": { "name": "Méthode", "description": "Méthode HTTP" },
-        "path": { "name": "Chemin", "description": "Chemin après /api/vX/" },
-        "body": { "name": "Corps", "description": "Corps JSON" }
+        "method": {
+          "name": "Méthode",
+          "description": "Méthode HTTP"
+        },
+        "path": {
+          "name": "Chemin",
+          "description": "Chemin après /api/vX/"
+        },
+        "body": {
+          "name": "Corps",
+          "description": "Corps JSON"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "connection_state": {
+        "state": {
+          "going_up": "Connexion en cours",
+          "up": "Connectée",
+          "going_down": "Déconnexion en cours",
+          "down": "Déconnectée"
+        }
       }
     }
   }

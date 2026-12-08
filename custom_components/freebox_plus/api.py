@@ -5,6 +5,9 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import logging
+from pathlib import Path
+import ssl
 from typing import Any
 
 import aiohttp
@@ -12,6 +15,17 @@ import aiohttp
 from .const import APP_ID, APP_NAME, APP_VERSION, DEVICE_NAME
 
 TIMEOUT = aiohttp.ClientTimeout(total=10)
+CA_FILE = Path(__file__).with_name("freebox_ca.pem")
+_LOGGER = logging.getLogger(__name__)
+
+
+def _ssl_context() -> ssl.SSLContext:
+    """Contexte TLS acceptant les certificats racine de Free."""
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=CA_FILE)
+    # Les certificats Freebox ne passent pas le mode strict de Python 3.13
+    context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return context
 
 
 class FreeboxError(Exception):
@@ -35,8 +49,12 @@ class FreeboxClient:
         self._base: str | None = None
         self._session_token: str | None = None
         self._lock = asyncio.Lock()
+        self._ssl: ssl.SSLContext | None = None
+        self.secure = False
 
     async def _raw(self, method: str, url: str, **kwargs: Any) -> dict:
+        if url.startswith("https://"):
+            kwargs["ssl"] = self._ssl
         try:
             async with self._http.request(
                 method, url, timeout=TIMEOUT, **kwargs
@@ -50,10 +68,32 @@ class FreeboxClient:
         info = await self._raw("GET", f"http://{self._host}/api_version")
         try:
             major = info["api_version"].split(".")[0]
-            self._base = f"http://{self._host}{info['api_base_url']}v{major}/"
+            path = f"{info['api_base_url']}v{major}/"
         except (KeyError, TypeError, AttributeError) as err:
             raise FreeboxError("Réponse /api_version inattendue") from err
+        origin = await self._secure_origin(info)
+        self.secure = origin is not None
+        if not self.secure:
+            _LOGGER.warning("HTTPS indisponible, liaison en HTTP avec la Freebox")
+        self._base = f"{origin or f'http://{self._host}'}{path}"
         return info
+
+    async def _secure_origin(self, info: dict) -> str | None:
+        """Première adresse HTTPS au certificat valide pour cette box."""
+        if self._ssl is None:
+            self._ssl = await asyncio.to_thread(_ssl_context)
+        origins = [f"https://{self._host}"]
+        if info.get("https_available") and info.get("api_domain"):
+            origins.append(f"https://{info['api_domain']}:{info.get('https_port')}")
+        for origin in origins:
+            try:
+                answer = await self._raw("GET", f"{origin}/api_version")
+            except FreeboxError as err:
+                _LOGGER.debug("%s refusé : %s", origin, err)
+                continue
+            if isinstance(answer, dict) and answer.get("uid") == info.get("uid"):
+                return origin
+        return None
 
     async def _send(
         self, method: str, path: str, body: Any = None, token: str | None = None

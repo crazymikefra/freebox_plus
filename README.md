@@ -1,4 +1,4 @@
-# Freebox Plus (0.3.0)
+# Freebox Plus (0.4.0)
 
 Freebox API integration for home assistant
 
@@ -52,6 +52,7 @@ response_variable: reponse
 ```
 
 ## Limites
-- Communication en HTTP sur le réseau local (pas de TLS).
+- HTTPS avec les certificats racine de Free, avec repli sur HTTP s'il échoue
+  (voir l'attribut `liaison_box` du capteur de connexion).
 - Pas de ré-authentification : si l'accès est révoqué, supprimer puis
   rajouter l'intégration.
