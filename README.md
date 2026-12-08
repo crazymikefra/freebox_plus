@@ -33,6 +33,11 @@ la page de l'appareil.
 | Wi-Fi | un interrupteur par réseau et par radio |
 | Serveur VPN | un interrupteur par serveur |
 | Machines virtuelles | démarrage / arrêt propre |
+| Services | FTP, UPnP IGD, UPnP AV, partages Windows et Mac, AirMedia |
+| Disques | température et espace libre par partition |
+| Ports Ethernet et SFP | état du lien |
+| Téléchargements | nombre de tâches actives et débits |
+| Freeplug | état de chaque boîtier |
 | DHCP | capteur listant les baux statiques |
 | Connexion | capteur d'état (IP, plage de ports en attribut) |
 | Fibre | puissance optique reçue et émise (dBm) |

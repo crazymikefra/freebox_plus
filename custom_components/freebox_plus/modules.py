@@ -12,6 +12,7 @@ import logging
 from typing import Any
 
 from .api import FreeboxClient, FreeboxError
+from .monitoring import MONITORING_FETCHERS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,6 +61,35 @@ async def _ftth(client: FreeboxClient) -> dict:
     return {"ftth": status} if status else {}
 
 
+# Identifiant : (nom affiché, chemin de l'API, champ booléen)
+SERVICES: dict[str, tuple[str, str, str]] = {
+    "ftp": ("Serveur FTP", "ftp/config/", "enabled"),
+    "upnp_igd": ("UPnP IGD", "upnpigd/config/", "enabled"),
+    "upnp_av": ("UPnP AV", "upnpav/config/", "enabled"),
+    "samba_files": ("Partage de fichiers Windows", "netshare/samba/", "file_share_enabled"),
+    "samba_print": ("Partage d'imprimante Windows", "netshare/samba/", "print_share_enabled"),
+    "afp": ("Partage de fichiers Mac", "netshare/afp/", "enabled"),
+    "airmedia": ("AirMedia", "airmedia/config/", "enabled")
+}
+
+async def _services(client: FreeboxClient) -> dict:
+    result: dict[str, dict] = {}
+    errors: list[FreeboxError] = []
+    for identifiant, (nom, chemin, champ) in SERVICES.items():
+        try:
+            config = await client.call("GET", chemin)
+        except FreeboxError as err:
+            if err.code is None:
+                raise
+            errors.append(err)
+            continue
+        if not config or champ not in config:
+            continue
+        result[identifiant] = {"label": nom, "enabled": config[champ]}
+    if not result and errors:
+        raise errors[0]
+    return result
+
 def optical_power(status: dict, key: str) -> float | None:
     """Puissance optique en dBm (l'API la donne multipliée par 100)."""
     value = status.get(key)
@@ -77,8 +107,11 @@ FETCHERS: dict[str, Callable[[FreeboxClient], Awaitable[dict]]] = {
     "dhcp": _leases,
     "connection": _connection,
     "ftth": _ftth,
+    "service": _services,
 }
 
+
+FETCHERS.update(MONITORING_FETCHERS)
 
 async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
     """Lit tous les modules ; un module en échec n'arrête pas les autres.
@@ -177,5 +210,12 @@ SWITCHES: dict[str, SwitchModule] = {
         ),
         attributes=("id", "status"),
         icon="mdi:monitor",
+    ),
+    "service": SwitchModule(
+        name=lambda s: s["label"],
+        is_on=lambda s: s.get("enabled"),
+        set=lambda c, i, on: c.call("PUT", SERVICES[i][1], {SERVICES[i][2]: on}),
+        attributes=(),
+        icon="mdi:server-network",
     ),
 }

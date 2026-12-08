@@ -9,13 +9,14 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .modules import optical_power
+from .monitoring import SENSORS
 
 
 async def async_setup_entry(
@@ -32,6 +33,26 @@ async def async_setup_entry(
             OpticalPowerSensor(coordinator, entry, "sfp_pwr_tx", "émise"),
         ]
     )
+
+    known: set[tuple] = set()
+
+    @callback
+    def add_new_items() -> None:
+        new = {
+            (module, item_id)
+            for module in SENSORS
+            for item_id in coordinator.data.get(module, {})
+        } - known
+        known.update(new)
+        if new:
+            async_add_entities(
+                FreeboxItemSensor(coordinator, entry, module, item_id)
+                for module, item_id in new
+            )
+
+    add_new_items()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_items))
+
 
 
 class FreeboxSensor(CoordinatorEntity, SensorEntity):
@@ -117,3 +138,30 @@ class OpticalPowerSensor(FreeboxSensor):
     @property
     def native_value(self) -> float | None:
         return optical_power(self._data.get("ftth", {}), self._key)
+
+class FreeboxItemSensor(FreeboxSensor):
+    def __init__(self, coordinator, entry, module: str, item_id):
+        super().__init__(coordinator, entry, f"{module}_{item_id}")
+        self._module = module
+        self._item_id = item_id
+        self._spec = SENSORS[module]
+        self._attr_name = self._spec.name(coordinator.data[module][item_id])
+        self._attr_icon = self._spec.icon
+        self._attr_native_unit_of_measurement = self._spec.unit
+
+    @property
+    def _item(self):
+        return self._data.get(self._item_id)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._item is not None
+
+    @property
+    def native_value(self):
+        return self._spec.value(self._item) if self._item else None
+
+    @property
+    def extra_state_attributes(self):
+        return {k: self._item.get(k) for k in self._spec.attributes} if self._item else {}
+

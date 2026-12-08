@@ -11,6 +11,7 @@ Besoin de départ : activer et désactiver des redirections de ports depuis HA.
 ## Architecture (`custom_components/freebox_plus/`)
 - `api.py` : client (appairage, session HMAC-SHA1, HTTPS avec repli HTTP).
 - `modules.py` : lectures (`FETCHERS`) et commandes (`SWITCHES`), sans import HA.
+- `monitoring.py` : capteurs en lecture seule (`SENSORS`), sans import HA.
 - `__init__.py` : coordinateur (30 s) et action `freebox_plus.call_api`.
 - `switch.py`, `sensor.py`, `config_flow.py` : couche Home Assistant.
 
@@ -33,9 +34,11 @@ liaison en HTTPS (`liaison_box: https`).
 Release GitHub : à créer quand la version sera stable.
 
 ## Documentation API
+- Copie locale de la doc de la box : `docs/dev/Freebox OS.pdf` (hors Git).
 - En ligne, ancienne (v2/v4) : https://dev.freebox.fr/sdk/os/
 - Plus récente, hébergée par la box : http://mafreebox.freebox.fr/doc/index.html
-- Les chemins des VM (`vm/`) n'ont pas été vérifiés dans une documentation.
+- Chemins de commande (redirections, DMZ, Wi-Fi, VPN, VM) conformes à la
+  documentation de la box (vérifié le 08/12/2026).
 
 ## Précautions
 - Les interrupteurs restent désactivés par défaut.
