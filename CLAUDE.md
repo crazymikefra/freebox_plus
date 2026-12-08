@@ -15,6 +15,7 @@ Besoin de départ : activer et désactiver des redirections de ports depuis HA.
 - `reseau.py`, `button.py` : pause par profil et Wake-on-LAN.
 - `confort.py`, `number.py` : luminosité et accès Wi-Fi invité.
 - `groupes.py` : répartition en sous-appareils ; y inscrire tout nouveau module.
+- `medias.py`, `select.py`, `media_player.py` : téléchargements, TV et Player.
 - `__init__.py` : coordinateur (30 s) et action `freebox_plus.call_api`.
 - `switch.py`, `sensor.py`, `config_flow.py` : couche Home Assistant.
 
@@ -32,7 +33,10 @@ puissance optique, bascule d'une redirection (vérifiée dans Freebox OS),
 liaison en HTTPS (`liaison_box: https`).
 
 À tester :
-- interrupteurs DMZ, Wi-Fi, serveur VPN et VM.
+- interrupteurs DMZ, Wi-Fi, serveur VPN et VM ;
+- commandes des services, pause par profil, Wake-on-LAN, luminosité,
+  mode des téléchargements et Player ;
+- ré-authentification après révocation de l'accès.
 
 Release GitHub : à créer quand la version sera stable.
 

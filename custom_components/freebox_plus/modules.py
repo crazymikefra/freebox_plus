@@ -13,6 +13,7 @@ from typing import Any
 
 from .api import FreeboxClient, FreeboxError
 from .confort import CONFORT_FETCHERS
+from .medias import MEDIA_FETCHERS
 from .monitoring import MONITORING_FETCHERS
 from .reseau import RESEAU_FETCHERS, is_paused, set_pause
 
@@ -123,6 +124,7 @@ FETCHERS: dict[str, Callable[[FreeboxClient], Awaitable[dict]]] = {
 FETCHERS.update(MONITORING_FETCHERS)
 FETCHERS.update(RESEAU_FETCHERS)
 FETCHERS.update(CONFORT_FETCHERS)
+FETCHERS.update(MEDIA_FETCHERS)
 
 
 async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
@@ -136,7 +138,8 @@ async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
         try:
             data[key] = await fetch(client)
         except FreeboxError as err:
-            if err.code is None:  # box injoignable : inutile d'insister
+            # Box injoignable ou accès révoqué : inutile d'insister
+            if err.code in (None, "invalid_token"):
                 raise
             last_error = err
             if key not in failed:

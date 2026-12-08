@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigFlow
 from homeassistant.const import CONF_HOST
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -49,6 +49,33 @@ class FreeboxPlusConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reauth(self, entry_data):
+        """Accès révoqué sur la box : refaire l'appairage."""
+        self._host = entry_data[CONF_HOST]
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            self._client = FreeboxClient(
+                async_get_clientsession(self.hass), self._host
+            )
+            try:
+                info = await self._client.discover()
+                await self.async_set_unique_id(info["uid"])
+                self._abort_if_unique_id_mismatch(reason="wrong_device")
+                (
+                    self._token,
+                    self._track_id,
+                ) = await self._client.request_authorization()
+            except (FreeboxError, KeyError):
+                errors["base"] = "cannot_connect"
+            else:
+                return await self.async_step_link()
+
+        return self.async_show_form(
+            step_id="reauth_confirm", data_schema=vol.Schema({}), errors=errors
+        )
     async def async_step_link(self, user_input=None):
         errors = {}
         if user_input is not None:
@@ -58,6 +85,11 @@ class FreeboxPlusConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cannot_connect"
             else:
                 if status == "granted":
+                    if self.source == SOURCE_REAUTH:
+                        return self.async_update_reload_and_abort(
+                            self._get_reauth_entry(),
+                            data_updates={CONF_APP_TOKEN: self._token},
+                        )
                     return self.async_create_entry(
                         title="Freebox Plus",
                         data={

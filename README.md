@@ -24,7 +24,7 @@ puis redémarrer Home Assistant.
 
 ## Entités
 Elles sont réparties en sous-appareils de « Freebox Plus » : Pare-feu, Wi-Fi,
-VPN, Services, Réseau local, Wake-on-LAN et Boîtier. Les noms suivent ceux
+VPN, Services, Réseau local, Wake-on-LAN, Boîtier et Player. Les noms suivent ceux
 donnés sur la box.
 
 Les interrupteurs sont désactivés par défaut : activer ceux voulus depuis
@@ -47,6 +47,9 @@ la page de l'appareil.
 | Planifications et écran | Wi-Fi, veille, bandeau LED, WPS, masquage à l'écran (selon le modèle) |
 | Luminosité | écran et bandeau LED (curseurs) |
 | Wi-Fi invité | nombre d'accès actifs, sans les clés |
+| Téléchargements (mode) | planification, normal, réduit ou pause |
+| Enregistrements TV | capteur des programmations (lecture seule) |
+| Freebox Player | lecteur multimédia : lecture, pistes, volume |
 | DHCP | capteur listant les baux statiques |
 | Connexion | capteur d'état (IP, plage de ports en attribut) |
 | Fibre | puissance optique reçue et émise (dBm) |
@@ -68,5 +71,5 @@ response_variable: reponse
 ## Limites
 - HTTPS avec les certificats racine de Free, avec repli sur HTTP s'il échoue
   (voir l'attribut `liaison_box` du capteur de connexion).
-- Pas de ré-authentification : si l'accès est révoqué, supprimer puis
-  rajouter l'intégration.
+- Si l'accès est révoqué sur la box, Home Assistant propose de le
+  reconfigurer ; redonner ensuite les droits dans Freebox OS.

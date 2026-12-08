@@ -15,7 +15,12 @@ from homeassistant.core import (
     ServiceResponse,
     SupportsResponse,
 )
-from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    HomeAssistantError,
+    Unauthorized,
+)
+
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -32,7 +37,9 @@ from .modules import fetch_all
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.BUTTON,
+    Platform.MEDIA_PLAYER,
     Platform.NUMBER,
+    Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
 ]
@@ -65,7 +72,11 @@ class FreeboxCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         try:
             return await fetch_all(self.client, self._failed)
         except FreeboxError as err:
+            if err.code == "invalid_token":
+                # Accès révoqué sur la box : HA propose de refaire l'appairage
+                raise ConfigEntryAuthFailed(str(err)) from err
             raise UpdateFailed(str(err)) from err
+
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

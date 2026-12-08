@@ -10,6 +10,10 @@
       "link": {
         "title": "Authorization",
         "description": "Approve the request on the Freebox Server screen, then click Submit."
+      },
+      "reauth_confirm": {
+        "title": "Access revoked",
+        "description": "Home Assistant no longer has access to the Freebox. Click Submit, then approve the request on the Freebox Server screen."
       }
     },
     "error": {
@@ -18,7 +22,9 @@
     },
     "abort": {
       "refused": "Authorization denied or timed out",
-      "already_configured": "This Freebox is already configured"
+      "already_configured": "This Freebox is already configured",
+      "reauth_successful": "Access restored. Check the application permissions in Freebox OS.",
+      "wrong_device": "This is not the same Freebox"
     }
   },
   "services": {

@@ -12,6 +12,7 @@ GROUPS = {
     "lan": "Freebox Réseau local",
     "wol": "Freebox Wake-on-LAN",
     "box": "Freebox Boîtier",
+    "player": "Freebox Player",
 }
 
 # 2) MODULE_GROUPS mapping
@@ -33,6 +34,9 @@ MODULE_GROUPS = {
     "disk": "box",
     "partition": "box",
     "vm": "box",
+    "throttle": "services",
+    "pvr": "services",
+    "player": "player",
 }
 
 # 3) SERVICE_GROUPS mapping for module "service"

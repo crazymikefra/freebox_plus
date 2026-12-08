@@ -10,6 +10,10 @@
       "link": {
         "title": "Autorisation",
         "description": "Validez la demande sur l'écran du Freebox Server, puis cliquez sur Valider."
+      },
+      "reauth_confirm": {
+        "title": "Accès révoqué",
+        "description": "Home Assistant n'a plus accès à la Freebox. Cliquez sur Valider, puis acceptez la demande sur l'écran du Freebox Server."
       }
     },
     "error": {
@@ -18,7 +22,9 @@
     },
     "abort": {
       "refused": "Autorisation refusée ou expirée",
-      "already_configured": "Cette Freebox est déjà configurée"
+      "already_configured": "Cette Freebox est déjà configurée",
+      "reauth_successful": "Accès rétabli. Vérifiez les droits de l'application dans Freebox OS.",
+      "wrong_device": "Il ne s'agit pas de la même Freebox"
     }
   },
   "services": {
