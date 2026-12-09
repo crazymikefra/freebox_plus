@@ -1,7 +1,7 @@
 DOMAIN = "freebox_plus"
 APP_ID = "fr.homeassistant.freebox_plus"
 APP_NAME = "Home Assistant Freebox Plus"
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.5.0"
 DEVICE_NAME = "Home Assistant"
 DEFAULT_HOST = "mafreebox.freebox.fr"
 CONF_APP_TOKEN = "app_token"

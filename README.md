@@ -1,4 +1,4 @@
-# Freebox Plus (0.4.0)
+# Freebox Plus (0.5.0)
 
 Intégration Home Assistant non officielle pour l'API Freebox OS : redirections
 de ports, Wi-Fi, VPN, contrôle parental, volets Somfy RTS et bien d'autres
@@ -110,12 +110,25 @@ data:
 response_variable: reponse
 ```
 
-## Appels entrants
+## Appels
 L'intégration interroge le journal d'appels toutes les 5 s et déclenche
-l'événement `freebox_plus_call` à chaque nouvelle entrée (dès la sonnerie).
-Données : `id`, `type`, `number`, `name`, `datetime`, `duration`. Exemple de
-déclencheur d'automatisation : `trigger: event`, `event_type: freebox_plus_call`,
-puis `{{ trigger.event.data.name }}` dans le message.
+l'événement `freebox_plus_call` à chaque nouvelle entrée, appels sortants
+compris. Pour un appel entrant, l'événement part dès la sonnerie.
+
+Données : `id`, `type`, `number`, `name`, `datetime`, `duration`. Le champ
+`type` vaut `missed` (appel entrant, y compris pendant la sonnerie),
+`accepted` (appel entrant décroché) ou `outgoing` (appel sortant).
+
+Exemple pour ne réagir qu'aux appels entrants :
+```yaml
+triggers:
+  - trigger: event
+    event_type: freebox_plus_call
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.type != 'outgoing' }}"
+```
+Dans le message, `{{ trigger.event.data.name }}` donne le nom ou le numéro.
 
 ## Précautions
 - Les méthodes autres que `GET` de `call_api` modifient la box.
@@ -130,13 +143,17 @@ puis `{{ trigger.event.data.name }}` dans le message.
 
 ## État des essais
 
-Essayé sur une Freebox Delta : appairage et ré-authentification, HTTPS,
-redirections de ports, pause Internet, sous-appareils et la plupart des
-capteurs de connexion et de réseau.
+Essayé en réel sur une Freebox Delta : appairage et ré-authentification,
+HTTPS, redirections de ports, pause Internet par profil, sous-appareils, la
+plupart des capteurs de connexion et de réseau, présence, appels entrants,
+volets RTS, accès Wi-Fi invité, coupure temporaire du Wi-Fi, interrupteurs
+Wi-Fi (général, WPS et radios), services (AirMedia et autres), serveur VPN,
+Wake-on-LAN, luminosité, mode des téléchargements et messagerie vocale.
 
-Pas encore essayé en réel : volets, actions Wi-Fi, services, Wi-Fi, VPN, DMZ,
-machines virtuelles, Wake-on-LAN, luminosité, messagerie vocale. Le lecteur
-multimédia n'a pas pu l'être : le Player POP ne propose pas l'API.
+Pas essayé en réel :
+- la DMZ (aucune adresse configurée sur la box de test) ;
+- les machines virtuelles (la box de test n'a pas de disque dur) ;
+- le lecteur multimédia : le Player POP ne propose pas l'API.
 
 ## Développement
 
