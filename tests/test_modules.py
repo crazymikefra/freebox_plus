@@ -97,5 +97,27 @@ class TestModules(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(v["voicemail"]["unread"], 1)
         self.assertNotIn("SECRET", repr(v))
 
+    async def test_fetch_all_garde_la_valeur_sur_erreur_interne(self):
+        """Une erreur interne passagère garde la dernière valeur du module."""
+        async def instable(client):
+            raise api.FreeboxError("x", "internal_error")
+        with patch.dict(modules.FETCHERS, {"m": instable}, clear=True):
+            result = await modules.fetch_all(None, set(), {"m": {"v": 1}})
+            self.assertEqual(result, {"m": {"v": 1}})
+            # Sans valeur connue, le module reste écarté
+            with self.assertRaises(api.FreeboxError):
+                await modules.fetch_all(None, set(), {})
+
+    async def test_fetch_all_autre_erreur_ecarte_le_module(self):
+        async def refuse(client):
+            raise api.FreeboxError("x", "denied")
+        async def bon(client):
+            return {"ok": 1}
+        with patch.dict(modules.FETCHERS, {"m": refuse, "b": bon}, clear=True):
+            result = await modules.fetch_all(None, set(), {"m": {"v": 1}})
+            self.assertNotIn("m", result)
+            self.assertIn("b", result)
+
+
 if __name__ == "__main__":
     unittest.main()

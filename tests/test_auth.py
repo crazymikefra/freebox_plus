@@ -34,6 +34,7 @@ class TestAuth(unittest.IsolatedAsyncioTestCase):
         ):
             c = init.FreeboxCoordinator.__new__(init.FreeboxCoordinator)
             c._failed = set()
+            c.data = None
             c.client = ErrorClient(code)
             with self.assertRaises(expected):
                 await c._async_update_data()

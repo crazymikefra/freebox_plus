@@ -134,10 +134,16 @@ FETCHERS.update(OFFICIEL_FETCHERS)
 FETCHERS.update(EXTRA_FETCHERS)
 
 
-async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
+async def fetch_all(
+    client: FreeboxClient,
+    failed: set[str],
+    previous: dict[str, dict] | None = None,
+) -> dict[str, dict]:
     """Lit tous les modules ; un module en échec n'arrête pas les autres.
 
     `failed` mémorise les modules en échec pour ne les signaler qu'une fois.
+    `previous` : dernières données ; une erreur interne passagère de la box
+    (`internal_error`, aléatoire sur la messagerie) garde la valeur connue.
     """
     data: dict[str, dict] = {}
     last_error: FreeboxError | None = None
@@ -148,6 +154,9 @@ async def fetch_all(client: FreeboxClient, failed: set[str]) -> dict[str, dict]:
             # Box injoignable ou accès révoqué : inutile d'insister
             if err.code in (None, "invalid_token"):
                 raise
+            if err.code == "internal_error" and key in (previous or {}):
+                data[key] = previous[key]
+                continue
             last_error = err
             if key not in failed:
                 failed.add(key)

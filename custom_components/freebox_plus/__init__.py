@@ -76,7 +76,7 @@ class FreeboxCoordinator(DataUpdateCoordinator[dict[str, dict]]):
 
     async def _async_update_data(self) -> dict[str, dict]:
         try:
-            return await fetch_all(self.client, self._failed)
+            return await fetch_all(self.client, self._failed, self.data)
         except FreeboxError as err:
             if err.code == "invalid_token":
                 # Accès révoqué sur la box : HA propose de refaire l'appairage
