@@ -202,6 +202,10 @@ def install():
         async_get_clientsession=lambda hass: None,
     )
     _module(
+        "homeassistant.helpers.event",
+        async_track_time_interval=lambda hass, action, interval: (lambda: None),
+    )
+    _module(
         "homeassistant.helpers.typing",
         ConfigType=object,
     )

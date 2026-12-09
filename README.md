@@ -110,6 +110,13 @@ data:
 response_variable: reponse
 ```
 
+## Appels entrants
+L'intégration interroge le journal d'appels toutes les 5 s et déclenche
+l'événement `freebox_plus_call` à chaque nouvelle entrée (dès la sonnerie).
+Données : `id`, `type`, `number`, `name`, `datetime`, `duration`. Exemple de
+déclencheur d'automatisation : `trigger: event`, `event_type: freebox_plus_call`,
+puis `{{ trigger.event.data.name }}` dans le message.
+
 ## Précautions
 - Les méthodes autres que `GET` de `call_api` modifient la box.
 - Les réponses de `call_api` peuvent contenir des secrets (clés Wi-Fi, codes

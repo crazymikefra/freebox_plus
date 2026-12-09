@@ -24,6 +24,7 @@ from homeassistant.exceptions import (
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -32,6 +33,7 @@ from homeassistant.helpers.update_coordinator import (
 
 from .actions import async_register_actions
 from .api import FreeboxClient, FreeboxError
+from .appels import nouveaux_appels
 from .const import CONF_APP_TOKEN, DOMAIN
 from .modules import fetch_all
 from .nettoyage import async_remove_trackers
@@ -140,7 +142,46 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     async_remove_trackers(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _suivre_appels(hass, entry, client)
     return True
+
+
+def _suivre_appels(
+    hass: HomeAssistant, entry: ConfigEntry, client: FreeboxClient
+) -> None:
+    """Sonde le journal d'appels toutes les 5 s et signale les nouveaux appels.
+
+    Une entrée apparaît dès la sonnerie (type « missed », durée 0).
+    """
+    dernier: int | None = None
+    en_cours = False
+
+    async def sonder(_now) -> None:
+        nonlocal dernier, en_cours
+        if en_cours:
+            return
+        en_cours = True
+        try:
+            log = await client.call("GET", "call/log/") or []
+            neufs, dernier = nouveaux_appels(log, dernier)
+            for appel in neufs:
+                hass.bus.async_fire(
+                    f"{DOMAIN}_call",
+                    {
+                        key: appel.get(key)
+                        for key in (
+                            "id", "type", "number", "name", "datetime", "duration"
+                        )
+                    },
+                )
+        except FreeboxError as err:
+            _LOGGER.debug("Journal d'appels illisible : %s", err.code)
+        finally:
+            en_cours = False
+
+    entry.async_on_unload(
+        async_track_time_interval(hass, sonder, timedelta(seconds=5))
+    )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
