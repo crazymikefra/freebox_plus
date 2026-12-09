@@ -90,14 +90,44 @@ async def main():
         async def call(self, *args):
             sent.append(args)
 
-    for key in ("dmz", "wifi", "vpn", "vm"):
+    for key in ("dmz", "vpn", "vm"):
         await modules.SWITCHES[key].set(Recorder(), 3, False)
     assert sent == [
         ("PUT", "fw/dmz/", {"enabled": False}),
-        ("PUT", "wifi/bss/3", {"config": {"enabled": False}}),
         ("PUT", "vpn/3/config/", {"enabled": False}),
         ("POST", "vm/3/powerbutton"),
     ]
+
+    # Radio : la commande vise le point d'accès (phy_id) et non le réseau
+    sent.clear()
+
+    class RadioRecorder:
+        async def call(self, *args):
+            sent.append(args)
+            return {"phy_id": 10} if args[0] == "GET" else None
+
+    await modules.SWITCHES["wifi"].set(RadioRecorder(), "AA:BB", False)
+    assert sent == [
+        ("GET", "wifi/bss/AA:BB"),
+        ("PUT", "wifi/ap/10", {"config": {"enabled": False}}),
+    ]
+
+    # État d'une radio : celui du point d'accès, sinon celui du réseau
+    wifi_on = modules.SWITCHES["wifi"].is_on
+    assert wifi_on({"ap_enabled": False, "config": {"enabled": True}}) is False
+    assert wifi_on({"config": {"enabled": True}}) is True
+
+    class AccesClient:
+        async def call(self, method, path, body=None):
+            if path == "wifi/bss/":
+                return [{"id": "AA", "phy_id": 0, "config": {"enabled": True}},
+                        {"id": "BB", "phy_id": 30, "config": {"enabled": True}}]
+            return [{"id": 0, "config": {"enabled": False}, "status": {"state": "disabled"}}]
+
+    radios = await modules._wifi(AccesClient())
+    assert radios["AA"]["ap_enabled"] is False
+    assert "ap_enabled" not in radios["BB"]
+    assert "status" not in repr(radios)
     assert client.secure
     plain = Box()
     plain.https = False

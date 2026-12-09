@@ -36,7 +36,26 @@ async def _dmz(client: FreeboxClient) -> dict:
 
 
 async def _wifi(client: FreeboxClient) -> dict:
-    return {b["id"]: b for b in await client.call("GET", "wifi/bss/") or []}
+    bss_list = await client.call("GET", "wifi/bss/") or []
+    # L'activation d'une radio est un champ du point d'accès (wifi/ap/), pas du
+    # réseau : le champ « enabled » du BSS n'a aucun effet sur la diffusion.
+    # On ne garde que cet indicateur (le reste du point d'accès est sans intérêt).
+    try:
+        aps = {a["id"]: a for a in await client.call("GET", "wifi/ap/") or []}
+    except FreeboxError:
+        aps = {}
+    for bss in bss_list:
+        ap_enabled = (aps.get(bss.get("phy_id")) or {}).get("config", {}).get("enabled")
+        if ap_enabled is not None:
+            bss["ap_enabled"] = ap_enabled
+    return {b["id"]: b for b in bss_list}
+
+
+async def _set_radio(client: FreeboxClient, bss_id: str, on: bool):
+    bss = await client.call("GET", f"wifi/bss/{bss_id}")
+    return await client.call(
+        "PUT", f"wifi/ap/{bss['phy_id']}", {"config": {"enabled": on}}
+    )
 
 
 async def _vpn(client: FreeboxClient) -> dict:
@@ -225,10 +244,8 @@ SWITCHES: dict[str, SwitchModule] = {
     ),
     "wifi": SwitchModule(
         name=_wifi_name,
-        is_on=lambda b: b.get("config", {}).get("enabled"),
-        set=lambda c, i, on: c.call(
-            "PUT", f"wifi/bss/{i}", {"config": {"enabled": on}}
-        ),
+        is_on=lambda b: b.get("ap_enabled", b.get("config", {}).get("enabled")),
+        set=_set_radio,
         # Ne jamais exposer "config" : il contient la clé Wi-Fi
         attributes=("id", "phy_id"),
         icon="mdi:wifi",
