@@ -18,13 +18,13 @@ from homeassistant.core import (
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     HomeAssistantError,
-    Unauthorized,
 )
 
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -87,12 +87,6 @@ class FreeboxCoordinator(DataUpdateCoordinator[dict[str, dict]]):
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def call_api(call: ServiceCall) -> ServiceResponse:
-        # Réservé aux administrateurs (les automatisations n'ont pas d'user_id)
-        if call.context.user_id:
-            user = await hass.auth.async_get_user(call.context.user_id)
-            if user is None or not user.is_admin:
-                raise Unauthorized(context=call.context)
-
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
         if not entries:
             raise HomeAssistantError("Freebox Plus n'est pas configurée")
@@ -113,7 +107,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             await coordinator.async_request_refresh()
         return {"result": result}
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         "call_api",
         call_api,
@@ -143,6 +138,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async_remove_trackers(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _suivre_appels(hass, entry, client)
+    # Une option modifiée met à jour les attributs sans recharger l'intégration
+    entry.async_on_unload(
+        entry.add_update_listener(
+            lambda hass, entry: entry.runtime_data.async_update_listeners()
+        )
+    )
     return True
 
 

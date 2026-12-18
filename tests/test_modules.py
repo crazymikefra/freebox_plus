@@ -79,7 +79,7 @@ class TestModules(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("SECRET", repr(result))
 
     async def test_officiel_calls_and_voicemail(self):
-        """_calls et _voicemail ne conservent pas le numéro et comptent les messages non lus."""
+        """_calls garde l'appelant en mémoire seulement ; _voicemail ne garde aucun numéro."""
         # Simuler des logs de appels avec numéros
         calls_log = [
             {"type": "missed", "new": True, "name": "A", "number": "SECRET", "datetime": 1},
@@ -93,7 +93,7 @@ class TestModules(unittest.IsolatedAsyncioTestCase):
         v = await officiel._voicemail(client)
         # Vérifier le compte de voicemail
         self.assertEqual(calls["calls"]["missed"], 1)
-        self.assertNotIn("SECRET", repr(calls))
+        self.assertEqual(calls["calls"]["last_number"], "SECRET")
         self.assertEqual(v["voicemail"]["unread"], 1)
         self.assertNotIn("SECRET", repr(v))
 

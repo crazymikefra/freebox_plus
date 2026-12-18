@@ -75,6 +75,8 @@ class SensorModule:
     attributes: tuple[str, ...]
     icon: str
     unit: str | None = None
+    # Attributs personnels : exposés seulement si l'option « show_caller » est active
+    private: tuple[str, ...] = ()
 
 
 SENSORS: dict[str, SensorModule] = {

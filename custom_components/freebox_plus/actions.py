@@ -5,8 +5,9 @@ import string
 import voluptuous as vol
 
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 
 from .api import FreeboxError
 from .const import DOMAIN
@@ -24,11 +25,6 @@ GUEST_SCHEMA = vol.Schema({
 
 def async_register_actions(hass: HomeAssistant) -> None:
     async def _call(call: ServiceCall, method: str, path: str, body: dict):
-        # Réservé aux administrateurs (les automatisations n'ont pas d'user_id)
-        if call.context.user_id:
-            user = await hass.auth.async_get_user(call.context.user_id)
-            if user is None or not user.is_admin:
-                raise Unauthorized(context=call.context)
         entries = hass.config_entries.async_loaded_entries(DOMAIN)
         if not entries:
             raise HomeAssistantError("Freebox Plus n'est pas configurée")
@@ -58,5 +54,5 @@ def async_register_actions(hass: HomeAssistant) -> None:
         result = await _call(call, "POST", "wifi/custom_key/", body)
         return {"key": key, "id": (result or {}).get("id")}
 
-    hass.services.async_register(DOMAIN, "disable_wifi", disable_wifi, schema=DISABLE_WIFI_SCHEMA)
-    hass.services.async_register(DOMAIN, "create_guest_access", create_guest_access, schema=GUEST_SCHEMA, supports_response=SupportsResponse.ONLY)
+    async_register_admin_service(hass, DOMAIN, "disable_wifi", disable_wifi, schema=DISABLE_WIFI_SCHEMA)
+    async_register_admin_service(hass, DOMAIN, "create_guest_access", create_guest_access, schema=GUEST_SCHEMA, supports_response=SupportsResponse.ONLY)

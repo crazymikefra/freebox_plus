@@ -27,6 +27,17 @@
       "wrong_device": "Il ne s'agit pas de la même Freebox"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Afficher le dernier appelant manqué",
+        "description": "Affiche le nom et le numéro du dernier appel manqué dans les attributs du capteur (conservés dans l'historique).",
+        "data": {
+          "show_caller": "Dernier appelant manqué"
+        }
+      }
+    }
+  },
   "services": {
     "call_api": {
       "name": "Appeler l'API Freebox",

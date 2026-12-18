@@ -132,6 +132,20 @@ class TestEntities(unittest.IsolatedAsyncioTestCase):
             self.assertIn(exp, client.sent)
 
 
+    async def test_appelant_derriere_option(self):
+        """Nom et numéro du dernier appel manqué : exposés seulement si l'option est active."""
+        sensor = load("sensor")
+        data = {"calls": {"calls": {"missed": 1, "last_name": "Alice", "last_number": "0102", "last_time": 5}}}
+        for options, attendu in (
+            ({}, {"last_time": 5}),
+            ({"show_caller": True}, {"last_time": 5, "last_name": "Alice", "last_number": "0102"}),
+        ):
+            added = []
+            coord = FakeCoordinator(data, FakeClient())
+            await sensor.async_setup_entry(None, FakeEntry(coord, options), lambda e: added.extend(e))
+            calls = [e for e in added if getattr(e, "_module", "") == "calls"][0]
+            self.assertEqual(calls.extra_state_attributes, attendu)
+
     async def test_switch_entity(self):
         """Test du module switch et de la mise à jour du nom."""
         switch = load("switch")

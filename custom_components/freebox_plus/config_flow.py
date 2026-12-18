@@ -4,16 +4,22 @@ from __future__ import annotations
 
 import voluptuous as vol
 
-from homeassistant.config_entries import SOURCE_REAUTH, ConfigFlow
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigFlow, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.const import CONF_HOST
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import FreeboxClient, FreeboxError
-from .const import CONF_APP_TOKEN, DEFAULT_HOST, DOMAIN
+from .const import CONF_APP_TOKEN, CONF_SHOW_CALLER, DEFAULT_HOST, DOMAIN
 
 
 class FreeboxPlusConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return FreeboxPlusOptionsFlow()
 
     def __init__(self) -> None:
         self._client: FreeboxClient | None = None
@@ -103,4 +109,23 @@ class FreeboxPlusConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="link", data_schema=vol.Schema({}), errors=errors
+        )
+
+
+class FreeboxPlusOptionsFlow(OptionsFlow):
+    """Options : afficher le nom et le numéro du dernier appel manqué."""
+
+    async def async_step_init(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_SHOW_CALLER,
+                        default=self.config_entry.options.get(CONF_SHOW_CALLER, False),
+                    ): bool
+                }
+            ),
         )

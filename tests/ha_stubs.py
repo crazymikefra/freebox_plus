@@ -161,6 +161,7 @@ def install():
         "homeassistant.config_entries",
         ConfigEntry=object,
         ConfigFlow=ConfigFlow,
+        OptionsFlow=type("OptionsFlow", (), {}),
         SOURCE_REAUTH="reauth",
     )
     _module(
@@ -205,6 +206,20 @@ def install():
         "homeassistant.helpers.event",
         async_track_time_interval=lambda hass, action, interval: (lambda: None),
     )
+    def _register_admin(hass, domain, service, func, schema=None, **kw):
+        async def wrapper(call):
+            if call.context.user_id:
+                user = await hass.auth.async_get_user(call.context.user_id)
+                if user is None or not user.is_admin:
+                    raise Unauthorized()
+            return await func(call)
+
+        hass.services.async_register(domain, service, wrapper, schema=schema, **kw)
+
+    _module(
+        "homeassistant.helpers.service",
+        async_register_admin_service=_register_admin,
+    )
     _module(
         "homeassistant.helpers.typing",
         ConfigType=object,
@@ -235,8 +250,9 @@ def load_init():
 class FakeEntry:
     unique_id = "u"
 
-    def __init__(self, coordinator):
+    def __init__(self, coordinator, options=None):
         self.runtime_data = coordinator
+        self.options = options or {}
 
     def async_on_unload(self, func):
         pass

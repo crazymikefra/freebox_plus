@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .const import CONF_SHOW_CALLER
 from .groupes import device_info
 from .modules import optical_power
 from .monitoring import SENSORS
@@ -141,6 +142,7 @@ class FreeboxItemSensor(FreeboxSensor):
         self._module = module
         self._item_id = item_id
         self._spec = SENSORS[module]
+        self._entry = entry
         self._attr_device_info = device_info(entry, module, item_id)
         self._attr_name = self._spec.name(coordinator.data[module][item_id])
         self._attr_icon = self._spec.icon
@@ -166,5 +168,10 @@ class FreeboxItemSensor(FreeboxSensor):
 
     @property
     def extra_state_attributes(self):
-        return {k: self._item.get(k) for k in self._spec.attributes} if self._item else {}
+        if not self._item:
+            return {}
+        keys = self._spec.attributes
+        if self._entry.options.get(CONF_SHOW_CALLER, False):
+            keys += self._spec.private
+        return {k: self._item.get(k) for k in keys}
 

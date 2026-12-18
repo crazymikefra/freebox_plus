@@ -12,9 +12,12 @@ températures, appels, Wi-Fi, redémarrage).
 ## Installation
 
 ### Avec HACS
-1. HACS > menu ⋮ > Dépôts personnalisés.
-2. Ajouter `https://github.com/crazymikefra/freebox_plus`, type **Intégration**.
-3. Télécharger **Freebox Plus**, puis redémarrer Home Assistant.
+1. HACS > rechercher **Freebox Plus**.
+2. Télécharger, puis redémarrer Home Assistant.
+
+Si l'intégration n'apparaît pas encore dans la liste de HACS : menu ⋮ >
+Dépôts personnalisés, ajouter `https://github.com/crazymikefra/freebox_plus`,
+type **Intégration**.
 
 ### Manuelle
 Copier `custom_components/freebox_plus` dans `/config/custom_components/`,
@@ -111,6 +114,14 @@ response_variable: reponse
 ```
 
 ## Appels
+
+**Option : afficher le dernier appelant manqué.** Désactivée par défaut, car le
+nom et le numéro seraient visibles de tous les utilisateurs et conservés dans
+l'historique. Pour l'activer : Paramètres > Appareils et services > Freebox Plus
+> Configurer. Le capteur « Appels manqués » gagne alors les attributs
+`last_name` et `last_number`. L'événement `freebox_plus_call` (ci-dessous)
+porte toujours l'appelant, sans option.
+
 L'intégration interroge le journal d'appels toutes les 5 s et déclenche
 l'événement `freebox_plus_call` à chaque nouvelle entrée, appels sortants
 compris. Pour un appel entrant, l'événement part dès la sonnerie.
@@ -134,8 +145,8 @@ Dans le message, `{{ trigger.event.data.name }}` donne le nom ou le numéro.
 - Les méthodes autres que `GET` de `call_api` modifient la box.
 - Les réponses de `call_api` peuvent contenir des secrets (clés Wi-Fi, codes
   radio des volets, mots de passe de caméras) : ne pas les publier.
-- Certains attributs contiennent des données personnelles : adresses IP et MAC,
-  nom du dernier appel manqué. Vérifier avant de partager une capture.
+- Certains attributs contiennent des données personnelles : adresses IP et MAC.
+  Vérifier avant de partager une capture.
 - Si Home Assistant tourne dans une VM de la Freebox, ne pas éteindre cette VM.
 - DMZ, Wi-Fi général, redémarrage, planifications et pause Internet peuvent
   couper l'accès au réseau : les essayer depuis une machine câblée.

@@ -47,10 +47,13 @@ async def _calls(client: FreeboxClient) -> dict:
     log = await client.call("GET", "call/log/") or []
     missed = [c for c in log if c.get("type") == "missed" and c.get("new")]
     last = max(missed, key=lambda c: c.get("datetime", 0), default={})
+    # Nom et numéro restent en mémoire ; le capteur ne les expose que si
+    # l'option « show_caller » est active (données personnelles).
     return {
         "calls": {
             "missed": len(missed),
             "last_name": last.get("name"),
+            "last_number": last.get("number"),
             "last_time": last.get("datetime"),
         }
     }
@@ -102,7 +105,8 @@ SENSORS["rate"] = SensorModule(
 SENSORS["calls"] = SensorModule(
     name=lambda s: "Appels manqués",
     value=lambda s: s.get("missed"),
-    attributes=("last_name", "last_time"),
+    attributes=("last_time",),
+    private=("last_name", "last_number"),
     icon="mdi:phone-missed",
 )
 

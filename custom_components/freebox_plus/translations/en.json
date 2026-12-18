@@ -27,6 +27,17 @@
       "wrong_device": "This is not the same Freebox"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Show last missed caller",
+        "description": "Show the name and number of the last missed call in the sensor attributes (stored in the history).",
+        "data": {
+          "show_caller": "Last missed caller"
+        }
+      }
+    }
+  },
   "services": {
     "call_api": {
       "name": "Call Freebox API",
