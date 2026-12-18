@@ -1,4 +1,4 @@
-# Freebox Plus (0.5.1)
+# Freebox Plus (0.5.2)
 
 Intégration Home Assistant non officielle pour l'API Freebox OS : redirections
 de ports, Wi-Fi, VPN, contrôle parental, volets Somfy RTS et bien d'autres
