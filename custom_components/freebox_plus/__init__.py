@@ -139,12 +139,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _suivre_appels(hass, entry, client)
     # Une option modifiée met à jour les attributs sans recharger l'intégration
-    entry.async_on_unload(
-        entry.add_update_listener(
-            lambda hass, entry: entry.runtime_data.async_update_listeners()
-        )
-    )
+    entry.async_on_unload(entry.add_update_listener(_options_modifiees))
     return True
+
+
+async def _options_modifiees(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    entry.runtime_data.async_update_listeners()
 
 
 def _suivre_appels(
